@@ -141,6 +141,7 @@ BE._start=async function(){
   BE.uid=session.user.id;
   await loadProfiles();
   if(!BE.profile){await sb.from('profiles').upsert({id:BE.uid,email:session.user.email,name:(session.user.user_metadata&&session.user.user_metadata.name)||session.user.email.split('@')[0]});await loadProfiles()}
+  if((!BE.profile||!BE.profile.role)&&['hesham.ibrahim@adamcopharm.com'].includes(String(session.user.email||'').toLowerCase())){await sb.from('profiles').upsert({id:BE.uid,email:session.user.email,name:(BE.profile&&BE.profile.name)||'Hesham Ibrahim',role:'Admin'});await loadProfiles()}
   if(!BE.profile||!BE.profile.role){gateScreen('waiting');return new Promise(()=>{})}
   sb.channel('profiles-live').on('postgres_changes',{event:'*',schema:'public',table:'profiles'},()=>loadProfiles().then(()=>{if(typeof renderMe==='function'){renderMe();scheduleRender()}})).subscribe();
   sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
