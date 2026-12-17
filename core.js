@@ -41,7 +41,8 @@ const ROLES=['Admin','View all','Talent Acquisition','Personnel','Payroll','OD',
 const MODULES=ROLES.slice(2);
 const COLS=['employees','candidates','vacancies','org','appraisals','trainings','documents','exits','calls','leaves','travel','tickets','insurance'];
 const MAPS={employees:'emps',candidates:'cands',vacancies:'vacs',org:'org',appraisals:'apprs',trainings:'trains',documents:'docs',exits:'exits',calls:'calls',leaves:'leaves',travel:'travel',tickets:'tickets',insurance:'insurance'};
-const list=k=>[...S[k].values()];
+const list=k=>k==='cands'?[...S.cands.values()].filter(c=>!c.archived):[...S[k].values()];
+const allCands=()=>[...S.cands.values()];
 
 let rtimer=null;
 function scheduleRender(){clearTimeout(rtimer);rtimer=setTimeout(()=>{try{render()}catch(e){console.error(e)}},60)}

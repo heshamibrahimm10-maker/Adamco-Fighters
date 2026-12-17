@@ -325,12 +325,12 @@ td .nm{font-weight:500}
 .vbox:hover{outline:3px solid rgba(0,115,128,.45);outline-offset:1px}
 .vbox .vt{font-weight:700;white-space:pre-line}
 .vbox .vn{white-space:pre-line;margin-top:1px}
-.vbox.vacant .vn{font-size:9px!important;letter-spacing:.04em}
+.vbox.vacant .vn{letter-spacing:.04em}
 .vbox.ed{cursor:grab;touch-action:none}
 .vbox.auto{border-style:dashed}
 .vbox .new{position:absolute;top:1px;right:1px;background:#b5873a;color:#fff;font:700 9px Poppins,sans-serif;border-radius:10px;padding:0 5px}
 .vbox .ct{position:absolute;top:1px;left:1px;background:#002060;color:#fff;font:700 9px Poppins,sans-serif;border-radius:10px;padding:0 5px}
-.vhead{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px}
+.vhead{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px;white-space:pre-line;text-align:center;line-height:1.1}
 .vlogo{position:absolute;border:1px solid #2e75b6;background:#fff;display:flex;align-items:center;justify-content:center;padding:3px}
 .vlogo img{max-width:100%;max-height:100%}
 .vtext{position:absolute;white-space:pre-line;font-weight:700;padding:3px 6px;display:flex;align-items:center;justify-content:center;text-align:center}
