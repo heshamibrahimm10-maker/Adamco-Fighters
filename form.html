@@ -56,7 +56,7 @@ if(!def){
   if(ls.length>1)document.getElementById('langs').innerHTML=ls.map(l=>`<button type="button" data-l="${l}" style="${l===lang?'background:#D7263D;color:#fff':''}">${l.toUpperCase()}</button>`).join(' ');
   document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;document.querySelectorAll('[data-l]').forEach(x=>x.style.cssText=x===b?'background:#D7263D;color:#fff':'');draw()});
   (async()=>{try{const c=sbClient();if(c){const {data}=await c.auth.getSession();staff=!!(data&&data.session)}}catch(e){}
-    if(key==='survey'){try{vals._def=await FORMS.unpackDef(P.get('d'));lang=vals._def.lang||'en'}catch(e){frm.outerHTML='<div class="done"><h2>This survey link is incomplete</h2><p>Please open the full link you received.</p></div>';return}
+    if(key==='survey'){try{if(P.get('d'))vals._def=await FORMS.unpackDef(P.get('d'));else{const c=sbClient();const {data,error}=await c.from('docs').select('data').eq('col','pubsurveys').eq('id',P.get('s')).maybeSingle();if(error||!data)throw new Error('not found');vals._def=data.data}lang=vals._def.lang||'en'}catch(e){frm.outerHTML='<div class="done"><h2>This survey link is incomplete</h2><p>Please open the full link you received.</p></div>';return}
       if(vals._def.closed){frm.outerHTML=`<div class="done"><img src="logo.png" alt="Adamco Pharm" style="width:160px"><h2>${vals._def.title||'Survey'}</h2><p>This survey is closed. Thank you.</p></div>`;return}
       const ls2=vals._def.langs||[];if(ls2.length>1&&!vals._lang){const pl=P.get('lang');if(pl&&ls2.includes(pl)){vals._lang=pl;lang=pl}else{
         const tt=l=>(l!=='en'&&vals._def.titleTr&&vals._def.titleTr[l])||vals._def.title;

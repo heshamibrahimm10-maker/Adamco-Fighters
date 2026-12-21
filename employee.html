@@ -4,59 +4,167 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Adamco · خدمات الموظفين</title>
-<meta name="claude:search" content="Adamco Pharm employee self-service app: employees send leave, HR letter, travel ticket, data update, medical insurance, loan and complaint requests to HR from their phone. Installable on Android and iPhone.">
+<meta name="claude:search" content="Adamco Pharm employee app: sign in with your employee code, check in and check out with your phone fingerprint, see your attendance, your data and your leave balance, and send requests to HR. Installable on Android and iPhone.">
 <link rel="manifest" href="manifest-ess.json">
 <meta name="theme-color" content="#007380">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Adamco HR"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#007380;--red:#da2228;--gold:#b5873a;--ink:#14212a;--ink2:#5b6870;--line:#e3e8ea;--bg:#f4f6f7}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Cairo,Poppins,system-ui,sans-serif;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
-header{background:#fff;border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 18px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2}
-header img{height:38px}header .sp{flex:1}
-.lg button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 10px;font:600 12px Poppins,Cairo,sans-serif;cursor:pointer;min-height:32px}.lg button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-main{max-width:620px;margin:0 auto;padding:18px}
-.hi{background:linear-gradient(135deg,#007380,#005a64);color:#fff;border-radius:18px;padding:20px;margin-bottom:16px}
-.hi h1{margin:0 0 4px;font-size:21px}.hi p{margin:0;opacity:.9;font-size:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-a.t{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink);min-height:118px;transition:transform .15s,box-shadow .15s}
-a.t:active{transform:scale(.98)}a.t:hover{box-shadow:0 6px 20px rgba(0,0,0,.06)}
-a.t .i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#e6f2f3;color:var(--teal)}
-a.t b{font-size:15px;line-height:1.35}a.t span{font-size:12.5px;color:var(--ink2);line-height:1.4}
-.inst{margin-top:18px;background:#fff;border:1px dashed var(--gold);border-radius:16px;padding:14px 16px;font-size:13.5px}
-.inst b{color:var(--gold)}.inst button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:700 14px Cairo,Poppins,sans-serif;margin-top:8px;cursor:pointer;min-height:44px}
-footer{text-align:center;color:var(--ink2);font-size:12px;padding:20px}
+:root{--teal:#007380;--teal2:#005a64;--red:#da2228;--gold:#b5873a;--ink:#14212a;--ink2:#5b6870;--line:#e3e8ea;--bg:#f4f6f7;--card:#fff;--good:#087a1b;--goodbg:#e7f7ea;--crit:#b42324;--critbg:#fde8e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Cairo,Poppins,system-ui,sans-serif;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 [dir=ltr] body{font-family:Poppins,Cairo,system-ui,sans-serif}
-@media(max-width:380px){.grid{grid-template-columns:1fr}}
-@media(prefers-color-scheme:dark){:root{--ink:#e8edef;--ink2:#9aa7ad;--line:#263136;--bg:#0e1214}header,a.t,.inst,.lg button{background:#161c1f}a.t .i{background:#0f2e33;color:#6fd0da}header img{filter:brightness(1.6)}}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header img{height:34px}header .sp{flex:1}
+.lg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:3px 9px;font:600 12px Poppins,Cairo,sans-serif;cursor:pointer;min-height:30px}.lg button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+.muted{color:var(--ink2)}.small{font-size:12.5px}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+input{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:48px}
+input:focus{outline:none;border-color:var(--teal)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;min-height:50px;font:700 16px Cairo,Poppins,sans-serif;cursor:pointer;background:var(--teal);color:#fff;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}.btn.red{background:var(--red)}.btn:disabled{opacity:.6}
+.err{background:var(--critbg);color:var(--crit);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:13.5px}
+.ok{background:var(--goodbg);color:var(--good);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:13.5px}
+.hero{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border:0;text-align:center;padding:22px 16px}
+.hero .clock{font:800 44px/1 Poppins,sans-serif;letter-spacing:1px;margin:8px 0 2px}.hero .date{opacity:.9;font-size:14px}
+.punch{width:170px;height:170px;border-radius:50%;margin:18px auto 6px;display:grid;place-content:center;justify-items:center;gap:6px;border:0;cursor:pointer;font:800 18px Cairo,Poppins,sans-serif;color:var(--teal);background:#fff;box-shadow:0 0 0 10px rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.18);transition:transform .12s}
+.punch:active{transform:scale(.96)}.punch.out{color:var(--red)}.punch svg{width:58px;height:58px}
+.punch:disabled{opacity:.7}
+.st{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}.st span{background:rgba(255,255,255,.16);border-radius:20px;padding:3px 12px;font-size:13px}
+.kv{width:100%;border-collapse:collapse}.kv td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}.kv td:first-child{color:var(--ink2);width:44%}
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.list .it:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}.tiles b{display:block;font-size:22px;color:var(--teal)}.tiles span{font-size:11.5px;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+a.t{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink);min-height:96px}
+a.t b{font-size:14.5px}a.t span{font-size:12px;color:var(--ink2)}
+nav.tab{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tab button{flex:1;border:0;background:none;padding:8px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 11px Cairo,Poppins,sans-serif;color:var(--ink2);cursor:pointer;min-height:58px}
+nav.tab button.on{color:var(--teal)}nav.tab svg{width:22px;height:22px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px}.cal i{display:block;border-radius:7px;padding:6px 0;font-style:normal;background:var(--bg)}
+.chip{display:inline-block;border-radius:20px;padding:1px 9px;font-size:11.5px;font-weight:700}
+.chip.g{background:var(--goodbg);color:var(--good)}.chip.r{background:var(--critbg);color:var(--crit)}.chip.y{background:#fff4dc;color:#8a5a00}
+.center{text-align:center}
+@media(prefers-color-scheme:dark){:root{--ink:#e8edef;--ink2:#9aa7ad;--line:#263136;--bg:#0e1214;--card:#161c1f;--goodbg:#10301a;--critbg:#3a1717}header img{filter:brightness(1.6)}.punch{background:#e8f4f5}}
 </style>
 </head>
 <body>
 <header><img src="logo.png" alt="Adamco Pharm"><span class="sp"></span><span class="lg" id="lg"></span></header>
-<main id="m"></main>
-<footer>Adamco Pharm · HR</footer>
+<main id="m"><div class="card center muted">…</div></main>
+<nav class="tab" id="nav" hidden></nav>
+<script src="supabase.js?v=20261221"></script>
+<script src="config.js?v=20261221"></script>
 <script>
-const TX={
- ar:{dir:'rtl',hi:'أهلاً بيك',sub:'ابعت طلبك لإدارة الموارد البشرية من موبايلك — هيوصل على طول.',inst:'<b>نزّل التطبيق على موبايلك:</b><br>آيفون: اضغط زر المشاركة ⎋ ثم «إضافة إلى الشاشة الرئيسية».<br>أندرويد: اضغط ⋮ ثم «تثبيت التطبيق».',btn:'تثبيت التطبيق',
-  items:[['leave','طلب إجازة','اعتيادي، عارضة، مرضي'],['letter','طلب خطاب','مفردات مرتب، خبرة، لمن يهمه الأمر'],['ticket','تذكرة سفر','حجز تذكرة الإجازة'],['update','تحديث بياناتي','عنوان، موبايل، حالة اجتماعية'],['medical','التأمين الطبي','إضافة فرد، كارت، استفسار'],['loan','طلب سلفة','سلفة أو مقدم'],['complaint','شكوى أو اقتراح','صوتك يوصل'],['other','طلب آخر','أي طلب للموارد البشرية']]},
- en:{dir:'ltr',hi:'Welcome',sub:'Send your request to HR from your phone — it reaches the team right away.',inst:'<b>Install the app on your phone:</b><br>iPhone: tap Share ⎋ then “Add to Home Screen”.<br>Android: tap ⋮ then “Install app”.',btn:'Install app',
-  items:[['leave','Leave request','Annual, casual, sick'],['letter','HR letter','Salary, experience, to whom it may concern'],['ticket','Travel ticket','Book your leave ticket'],['update','Update my data','Address, phone, family'],['medical','Medical insurance','Add a family member, card, question'],['loan','Loan / advance','Salary advance'],['complaint','Complaint or suggestion','Your voice matters'],['other','Other request','Anything for HR']]},
- fr:{dir:'ltr',hi:'Bienvenue',sub:'Envoyez votre demande aux RH depuis votre téléphone.',inst:'<b>Installez l’application :</b><br>iPhone : Partager ⎋ puis « Sur l’écran d’accueil ».<br>Android : ⋮ puis « Installer l’application ».',btn:'Installer',
-  items:[['leave','Demande de congé','Annuel, exceptionnel, maladie'],['letter','Attestation RH','Salaire, travail'],['ticket','Billet d’avion','Billet de congé'],['update','Mettre à jour mes données','Adresse, téléphone, famille'],['medical','Assurance médicale','Ajout d’un membre, carte'],['loan','Avance sur salaire','Demande d’avance'],['complaint','Réclamation / suggestion','Votre avis compte'],['other','Autre demande','Toute demande RH']]}};
-const IC={leave:'<path d="M4 5h16v15H4zM4 9h16M9 3v4M15 3v4"/>',letter:'<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',ticket:'<path d="M2 16l20-8-3-2-7 3-6-3-2 1 5 4-4 2-2-1-1 1z"/>',update:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',medical:'<path d="M12 21s-8-5-8-11a5 5 0 0 1 8-3 5 5 0 0 1 8 3c0 6-8 11-8 11z"/>',loan:'<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/>',complaint:'<path d="M4 5h16v11H8l-4 4z"/>',other:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'};
-let lang=localStorage.getItem('ess-lang')||((navigator.language||'').startsWith('fr')?'fr':'ar');
-let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;draw()});
-function draw(){const T=TX[lang];document.documentElement.dir=T.dir;document.documentElement.lang=lang;
-  document.getElementById('lg').innerHTML=['ar','en','fr'].map(l=>`<button data-l="${l}" class="${l===lang?'on':''}">${l==='ar'?'عربي':l.toUpperCase()}</button>`).join(' ');
-  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('ess-lang',lang)}catch(e){}draw()});
-  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  document.getElementById('m').innerHTML=`<div class="hi"><h1>${T.hi}</h1><p>${T.sub}</p></div><div class="grid">${T.items.map(([k,t,s])=>`<a class="t" href="form.html?f=ess&lang=${lang}&p_type=${k}"><span class="i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span><b>${t}</b><span>${s}</span></a>`).join('')}</div>${standalone?'':`<div class="inst">${T.inst}${deferred?`<br><button id="ib">${T.btn}</button>`:''}</div>`}`;
-  const ib=document.getElementById('ib');if(ib)ib.onclick=async()=>{deferred.prompt();await deferred.userChoice;deferred=null;draw()};
+const CFG=window.ADAMCO_CONFIG||{};
+const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const T={
+ ar:{dir:'rtl',login:'تسجيل الدخول',sub:'ادخل بكود الموظف والباسورد',code:'كود الموظف',pw:'الباسورد',enter:'دخول',bad:'الكود أو الباسورد غلط',noacc:'مفيش حساب بالكود ده — كلّم الموارد البشرية',newpw:'غيّر الباسورد',newpwSub:'أول مرة تدخل؟ اختار باسورد جديد خاص بيك (6 حروف على الأقل).',pw1:'الباسورد الجديد',pw2:'اكتبه تاني',save:'حفظ',mismatch:'الباسوردين مش زي بعض',short:'6 حروف على الأقل',hi:'أهلاً',in:'تسجيل حضور',out:'تسجيل انصراف',inAt:'حضور',outAt:'انصراف',notYet:'لسه مسجلتش النهارده',done:'تم التسجيل',finger:'بصمة الموبايل',fingerAsk:'أكد ببصمتك أو وجهك',fingerNo:'البصمة ماتمتش — التسجيل اتحفظ من غير بصمة وهيظهر للموارد البشرية',otherPhone:'الموبايل ده مش المسجل باسمك — هيتسجل من غير بصمة. لو غيرت موبايلك كلّم الموارد البشرية.',loc:'الموقع',noLoc:'من غير موقع',home:'الرئيسية',att:'الحضور',me:'بياناتي',leave:'الإجازات',req:'الطلبات',more:'المزيد',month:'الشهر ده',days:'أيام حضور',late:'تأخير',hours:'ساعات',myData:'بياناتي',leaveBal:'رصيد الإجازات',remaining:'المتبقي',taken:'المأخوذ',entitled:'الرصيد السنوي',annual:'اعتيادي',casual:'عارضة',sick:'مرضي',perm:'أذونات',absence:'غياب',newReq:'طلب جديد',chpw:'تغيير الباسورد',install:'تثبيت التطبيق على الموبايل',installHow:'آيفون: زر المشاركة ⎋ ثم «إضافة إلى الشاشة الرئيسية». أندرويد: ⋮ ثم «تثبيت التطبيق».',logout:'خروج',saved:'اتحفظ',verified:'ببصمة',unverified:'من غير بصمة',noData:'مفيش بيانات',err:'حصلت مشكلة، حاول تاني',offline:'الخدمة مش متاحة دلوقتي',
+  items:[['leave','طلب إجازة'],['letter','طلب خطاب'],['ticket','تذكرة سفر'],['update','تحديث بياناتي'],['medical','التأمين الطبي'],['loan','طلب سلفة'],['complaint','شكوى أو اقتراح'],['other','طلب آخر']]},
+ en:{dir:'ltr',login:'Sign in',sub:'Use your employee code and password',code:'Employee code',pw:'Password',enter:'Sign in',bad:'Wrong code or password',noacc:'No account for this code — contact HR',newpw:'Change your password',newpwSub:'First time here? Choose your own password (at least 6 characters).',pw1:'New password',pw2:'Repeat it',save:'Save',mismatch:'The two passwords are different',short:'At least 6 characters',hi:'Hello',in:'Check in',out:'Check out',inAt:'In',outAt:'Out',notYet:'Not checked in today',done:'Saved',finger:'Phone fingerprint',fingerAsk:'Confirm with your fingerprint or face',fingerNo:'Fingerprint not confirmed — saved without it; HR will see that',otherPhone:'This is not the phone registered to you — it is saved without fingerprint. If you changed your phone, contact HR.',loc:'Location',noLoc:'No location',home:'Home',att:'Attendance',me:'My data',leave:'Leaves',req:'Requests',more:'More',month:'This month',days:'Days',late:'Late',hours:'Hours',myData:'My data',leaveBal:'Leave balance',remaining:'Remaining',taken:'Taken',entitled:'Yearly balance',annual:'Annual',casual:'Casual',sick:'Sick',perm:'Permissions',absence:'Absence',newReq:'New request',chpw:'Change password',install:'Install the app on your phone',installHow:'iPhone: Share ⎋ then “Add to Home Screen”. Android: ⋮ then “Install app”.',logout:'Sign out',saved:'Saved',verified:'fingerprint',unverified:'no fingerprint',noData:'No data',err:'Something went wrong, try again',offline:'The service is not available right now',
+  items:[['leave','Leave request'],['letter','HR letter'],['ticket','Travel ticket'],['update','Update my data'],['medical','Medical insurance'],['loan','Loan / advance'],['complaint','Complaint / suggestion'],['other','Other request']]},
+ fr:{dir:'ltr',login:'Connexion',sub:'Matricule et mot de passe',code:'Matricule',pw:'Mot de passe',enter:'Se connecter',bad:'Matricule ou mot de passe incorrect',noacc:'Aucun compte pour ce matricule — contactez les RH',newpw:'Changer le mot de passe',newpwSub:'Première connexion ? Choisissez votre mot de passe (6 caractères minimum).',pw1:'Nouveau mot de passe',pw2:'Répétez-le',save:'Enregistrer',mismatch:'Les deux mots de passe sont différents',short:'6 caractères minimum',hi:'Bonjour',in:'Pointer l’arrivée',out:'Pointer le départ',inAt:'Arrivée',outAt:'Départ',notYet:'Pas encore pointé aujourd’hui',done:'Enregistré',finger:'Empreinte du téléphone',fingerAsk:'Confirmez avec votre empreinte ou visage',fingerNo:'Empreinte non confirmée — enregistré sans ; les RH le verront',otherPhone:'Ce n’est pas le téléphone enregistré à votre nom — pointage sans empreinte. Si vous avez changé de téléphone, contactez les RH.',loc:'Position',noLoc:'Sans position',home:'Accueil',att:'Présence',me:'Mes données',leave:'Congés',req:'Demandes',more:'Plus',month:'Ce mois',days:'Jours',late:'Retards',hours:'Heures',myData:'Mes données',leaveBal:'Solde de congés',remaining:'Restant',taken:'Pris',entitled:'Solde annuel',annual:'Annuel',casual:'Exceptionnel',sick:'Maladie',perm:'Permissions',absence:'Absences',newReq:'Nouvelle demande',chpw:'Changer le mot de passe',install:'Installer l’application',installHow:'iPhone : Partager ⎋ puis « Sur l’écran d’accueil ». Android : ⋮ puis « Installer l’application ».',logout:'Déconnexion',saved:'Enregistré',verified:'empreinte',unverified:'sans empreinte',noData:'Aucune donnée',err:'Erreur, réessayez',offline:'Service indisponible pour le moment',
+  items:[['leave','Demande de congé'],['letter','Attestation RH'],['ticket','Billet d’avion'],['update','Mettre à jour mes données'],['medical','Assurance médicale'],['loan','Avance sur salaire'],['complaint','Réclamation / suggestion'],['other','Autre demande']]}};
+let lang=localStorage.getItem('ess-lang')||((navigator.language||'').startsWith('fr')?'fr':'ar');const t=k=>(T[lang]||T.ar)[k];
+const IC={home:'<path d="M3 11l9-8 9 8v10H3z"/><path d="M9 21v-7h6v7"/>',att:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',leave:'<path d="M4 5h16v15H4zM4 9h16M9 3v4M15 3v4"/>',req:'<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',fp:'<path d="M12 11v3M8.5 8.5A5 5 0 0 1 17 12v1M7 12a5 5 0 0 1 .4-2M12 6a6 6 0 0 1 6 6v2M6 14v-2a6 6 0 0 1 2-4.5M9 15v-3a3 3 0 0 1 6 0v4M12 18v3M15 19v-2M9 18v2"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const ready=CFG.supabaseUrl&&/^https:\/\/[a-z0-9-]+\.supabase\.co/.test(CFG.supabaseUrl)&&window.supabase;
+const sb=ready?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'adamco-staff'}}):null;
+const staffEmail=c=>String(c||'').replace(/[^A-Za-z0-9]/g,'').toLowerCase()+'@staff.adamco';
+let ME=null,TAB='home',ATT=[],deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+const pad=n=>String(n).padStart(2,'0');const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hm=s=>{const d=new Date(s);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const locale=()=>lang==='ar'?'ar-EG':lang==='fr'?'fr-FR':'en-GB';
+function head(){document.documentElement.dir=t('dir');document.documentElement.lang=lang;
+  $('#lg').innerHTML=['ar','en','fr'].map(l=>`<button data-l="${l}" class="${l===lang?'on':''}">${l==='ar'?'عربي':l.toUpperCase()}</button>`).join(' ');
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('ess-lang',lang)}catch(e){}draw()})}
+function draw(){head();if(!sb){$('#m').innerHTML=`<div class="card center">${t('offline')}</div>`;return}
+  if(!ME)return loginView();if(ME.must_change)return pwView(true);
+  $('#nav').hidden=false;$('#nav').innerHTML=['home','att','me','leave','req','more'].map(k=>`<button data-tb="${k}" class="${TAB===k?'on':''}">${svg(k)}${t(k)}</button>`).join('');
+  document.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tb;draw();scrollTo(0,0)});
+  ({home:homeView,att:attView,me:meView,leave:leaveView,req:reqView,more:moreView})[TAB]();
 }
-draw();
+function loginView(msg,code0){$('#nav').hidden=true;
+  $('#m').innerHTML=`<div class="card hero"><h1>${t('login')}</h1><div class="date">${t('sub')}</div></div><form class="card" id="lf"><label>${t('code')}</label><input name="code" autocomplete="username" autocapitalize="characters" required value="${E(code0||localStorage.getItem('ess-code')||'')}"><label>${t('pw')}</label><input name="pw" type="password" autocomplete="current-password" required><button class="btn" id="lb">${t('enter')}</button>${msg?`<div class="err">${E(msg)}</div>`:''}</form>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const code=String(f.get('code')).trim();$('#lb').disabled=true;
+    const {error}=await sb.auth.signInWithPassword({email:staffEmail(code),password:String(f.get('pw'))});
+    if(error){loginView(t('bad'),code);return}try{localStorage.setItem('ess-code',code)}catch(e){}await loadMe();if(!ME){await sb.auth.signOut();loginView(t('noacc'),code);return}draw()}}
+function pwView(forced,msg){$('#nav').hidden=forced;
+  $('#m').innerHTML=`<form class="card" id="pf"><h2>${t('newpw')}</h2><p class="muted small">${t('newpwSub')}</p><label>${t('pw1')}</label><input name="a" type="password" autocomplete="new-password" required minlength="6"><label>${t('pw2')}</label><input name="b" type="password" autocomplete="new-password" required minlength="6"><button class="btn">${t('save')}</button>${forced?'':`<button type="button" class="btn ghost" id="pc">←</button>`}${msg?`<div class="err">${E(msg)}</div>`:''}</form>`;
+  const pc=$('#pc');if(pc)pc.onclick=()=>{TAB='more';draw()};
+  $('#pf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const a=String(f.get('a')),b=String(f.get('b'));if(a.length<6)return pwView(forced,t('short'));if(a!==b)return pwView(forced,t('mismatch'));
+    const {error}=await sb.auth.updateUser({password:a});if(error)return pwView(forced,error.message);await sb.rpc('staff_password_changed');ME.must_change=false;TAB='home';draw();toast(t('saved'))}}
+async function loadMe(){const {data,error}=await sb.rpc('staff_me');ME=error?null:data;if(ME)await loadAtt()}
+async function loadAtt(){const from=new Date();from.setDate(1);from.setHours(0,0,0,0);const {data}=await sb.from('attendance').select('kind,at,verified,lat,lng').gte('at',from.toISOString()).order('at');ATT=data||[]}
+function toast(msg,bad){const d=document.createElement('div');d.className=bad?'err':'ok';d.style.cssText='position:fixed;inset-inline:16px;top:calc(64px + env(safe-area-inset-top));z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.15)';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
+/* ---------- home: check in / out with the phone fingerprint ---------- */
+let clockT;
+function homeView(){
+  const today=ymd(new Date());const td=ATT.filter(a=>ymd(new Date(a.at))===today);const last=td[td.length-1];const next=last&&last.kind==='in'?'out':'in';
+  const fin=td.find(a=>a.kind==='in'),fout=[...td].reverse().find(a=>a.kind==='out');
+  $('#m').innerHTML=`<div class="card hero"><div class="date">${t('hi')} ${E((ME.name||'').split(' ')[0])}</div><div class="clock" id="clk"></div><div class="date" id="dt"></div>
+   <button class="punch ${next}" id="pb">${svg('fp')}<span>${t(next)}</span></button>
+   <div class="st">${fin?`<span>${t('inAt')} ${hm(fin.at)}${fin.verified?' ✓':''}</span>`:`<span>${t('notYet')}</span>`}${fout?`<span>${t('outAt')} ${hm(fout.at)}${fout.verified?' ✓':''}</span>`:''}</div></div>
+   <div class="card"><h2>${t('month')}</h2>${sumTiles()}</div>`;
+  const tick=()=>{const d=new Date();const c=$('#clk');if(!c){clearInterval(clockT);return}c.textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;$('#dt').textContent=d.toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'})};
+  clearInterval(clockT);tick();clockT=setInterval(tick,1000);
+  $('#pb').onclick=()=>punch(next);
+}
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function fingerprint(){
+  if(!window.PublicKeyCredential||!navigator.credentials)return {ok:false};
+  try{if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return {ok:false}}catch(e){return {ok:false}}
+  const ch=crypto.getRandomValues(new Uint8Array(32));
+  let dev=ME.device||null;
+  try{
+    if(!dev){ // first time: this phone becomes the employee's phone
+      const c=await navigator.credentials.create({publicKey:{challenge:ch,rp:{name:'Adamco HR'},user:{id:new TextEncoder().encode(ME.code),name:ME.code,displayName:ME.name||ME.code},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+      dev=b64u(c.rawId);const {data}=await sb.rpc('staff_set_device',{p_device:dev});if(data!==true)return {ok:false,other:true};ME.device=dev;try{localStorage.setItem('ess-dev-'+ME.code,dev)}catch(e){}return {ok:true,dev};
+    }
+    await navigator.credentials.get({publicKey:{challenge:ch,allowCredentials:[{type:'public-key',id:unb64u(dev),transports:['internal']}],userVerification:'required',timeout:60000}});
+    return {ok:true,dev};
+  }catch(e){const local=localStorage.getItem('ess-dev-'+ME.code);return {ok:false,other:!!dev&&local!==dev}}
+}
+function where(){return new Promise(r=>{if(!navigator.geolocation)return r(null);navigator.geolocation.getCurrentPosition(p=>r({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),()=>r(null),{enableHighAccuracy:true,timeout:12000,maximumAge:0})})}
+async function punch(kind){const b=$('#pb');b.disabled=true;b.querySelector('span').textContent=t('fingerAsk');
+  const [fp,loc]=await Promise.all([fingerprint(),where()]);
+  const row={code:ME.code,kind,verified:!!fp.ok,device:fp.dev||ME.device||null,lat:loc&&loc.lat,lng:loc&&loc.lng,acc:loc&&loc.acc,ua:navigator.userAgent.slice(0,180)};
+  const {error}=await sb.from('attendance').insert(row);
+  if(error){toast(t('err'),true);b.disabled=false;homeView();return}
+  await loadAtt();homeView();
+  if(fp.other)toast(t('otherPhone'),true);else if(!fp.ok)toast(t('fingerNo'),true);else toast(`${t('done')} · ${t(kind==='in'?'inAt':'outAt')} ${hm(new Date())}${loc?'':' · '+t('noLoc')}`);
+}
+function dayRows(){const by={};ATT.forEach(a=>{const k=ymd(new Date(a.at));(by[k]=by[k]||[]).push(a)});return by}
+function sumTiles(){const by=dayRows();const w=ME.work||{};const st=(w.start||'09:00').split(':').map(Number);const grace=+w.grace||15;let late=0,mins=0;
+  Object.values(by).forEach(rs=>{const i=rs.find(a=>a.kind==='in'),o=[...rs].reverse().find(a=>a.kind==='out');if(i){const d=new Date(i.at);if(d.getHours()*60+d.getMinutes()>st[0]*60+st[1]+grace)late++}if(i&&o)mins+=Math.max(0,(new Date(o.at)-new Date(i.at))/6e4)});
+  return `<div class="tiles"><div><b>${Object.keys(by).length}</b><span>${t('days')}</span></div><div><b>${late}</b><span>${t('late')}</span></div><div><b>${Math.round(mins/60)}</b><span>${t('hours')}</span></div></div>`}
+function attView(){const by=dayRows();const ks=Object.keys(by).sort().reverse();
+  $('#m').innerHTML=`<div class="card"><h2>${t('month')}</h2>${sumTiles()}</div><div class="card list">${ks.map(k=>{const rs=by[k];const i=rs.find(a=>a.kind==='in'),o=[...rs].reverse().find(a=>a.kind==='out');return `<div class="it"><span class="dot" style="background:${i&&o?'var(--good)':'var(--gold)'}"></span><div style="flex:1"><b>${new Date(k).toLocaleDateString(locale(),{weekday:'short',day:'numeric',month:'short'})}</b><div class="muted small">${i?`${t('inAt')} ${hm(i.at)}`:''}${o?` · ${t('outAt')} ${hm(o.at)}`:''}</div></div>${rs.some(a=>!a.verified)?`<span class="chip y">${t('unverified')}</span>`:`<span class="chip g">${t('verified')}</span>`}</div>`}).join('')||`<p class="muted center">${t('noData')}</p>`}</div>`}
+function meView(){const p=ME.priv,e=ME.emp||{};let rows=[];
+  if(p&&p.cols)rows=p.cols.map((c,i)=>[c,p.vals[i]]).filter(([c,v])=>c&&v!==''&&v!=null&&!/^k[A-Z]/.test(c));
+  else rows=[['Code',ME.code],['Name',e.name],['Job title',e.title],['Department',e.dept],['Branch',e.branch],['Hiring date',e.hireDate]].filter(x=>x[1]);
+  $('#m').innerHTML=`<div class="card"><h2>${t('myData')}</h2><table class="kv" dir="ltr">${rows.map(([k,v])=>`<tr><td>${E(k)}</td><td>${E(v)}</td></tr>`).join('')}</table></div>`}
+function leaveView(){const L=ME.leave;if(!L){$('#m').innerHTML=`<div class="card center muted">${t('noData')}</div>`;return}
+  const codes=ME.codes||[];const days=L.days||'';const now=new Date();const y=now.getFullYear(),mo=now.getMonth();const start=Math.round((new Date(y,mo,1)-new Date(y,0,1))/864e5);const n=new Date(y,mo+1,0).getDate();const off=new Date(y,mo,1).getDay();
+  const col={'ح':'#e7f7ea','ي':'#2a9d8f','م':'#e76f51','رسمية':'#adb5bd','عيد':'#b5873a','غ':'#da2228','ع':'#f4a261','ذ':'#6c757d','ل':'#8d99ae'};
+  $('#m').innerHTML=`<div class="card"><h2>${t('leaveBal')}</h2><div class="tiles"><div><b>${E(L.remaining)}</b><span>${t('remaining')}</span></div><div><b>${E(L.granted)}</b><span>${t('taken')}</span></div><div><b>${E(L.entitled)}</b><span>${t('entitled')}</span></div></div>
+   <table class="kv" style="margin-top:10px">${[['annual',L.annual],['casual',L.casual],['sick',L.sick],['perm',L.perm],['absence',L.absence]].map(([k,v])=>`<tr><td>${t(k)}</td><td><b>${E(v||0)}</b></td></tr>`).join('')}</table></div>
+   <div class="card"><h2>${now.toLocaleDateString(locale(),{month:'long',year:'numeric'})}</h2><div class="cal" dir="ltr">${Array.from({length:off},()=>'<span></span>').join('')}${Array.from({length:n},(_,d)=>{const ch=days[start+d];const k=ch&&ch!=='.'?codes[ch.charCodeAt(0)-48]:'';return `<i style="background:${col[k]||'var(--bg)'};${k&&k!=='ح'?'color:#fff;font-weight:700':''}" title="${E(k)}">${d+1}${k&&k!=='ح'?`<br>${E(k)}`:''}</i>`}).join('')}</div></div>`}
+function reqView(){const e=ME.emp||{};const p=new URLSearchParams({p_name:ME.name||'',p_code:ME.code,p_title:e.title||'',p_department:e.dept||'',p_branch:e.branch||'',p_mobile:e.mobile||''});
+  $('#m').innerHTML=`<div class="card"><h2>${t('newReq')}</h2><div class="grid2">${t('items').map(([k,l])=>`<a class="t" href="form.html?f=ess&lang=${lang}&p_type=${k}&${p}"><b>${E(l)}</b><span>→</span></a>`).join('')}</div></div>`}
+function moreView(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  $('#m').innerHTML=`<div class="card"><b>${E(ME.name)}</b><div class="muted small">${E(ME.code)}</div><button class="btn ghost" id="cp">${t('chpw')}</button>${standalone?'':`<div class="ok" style="margin-top:14px"><b>${t('install')}</b><br>${t('installHow')}</div>${deferred?`<button class="btn" id="ib">${t('install')}</button>`:''}`}<button class="btn red" id="lo">${t('logout')}</button></div>`;
+  $('#cp').onclick=()=>pwView(false);$('#lo').onclick=async()=>{await sb.auth.signOut();ME=null;TAB='home';draw()};
+  const ib=$('#ib');if(ib)ib.onclick=async()=>{deferred.prompt();await deferred.userChoice;deferred=null;moreView()}}
+(async()=>{head();if(!sb){draw();return}const {data}=await sb.auth.getSession();if(data&&data.session&&/@staff\.adamco$/.test(data.session.user.email||''))await loadMe();draw()})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

@@ -28,7 +28,7 @@ const SV_ACTIONS={
  'manager':['Manager induction checklist for new joiners'],'first day':['Pre-boarding checklist with IT and Admin'],'induction':['Refresh the induction programme'],'content':['Align training content with TNA results'],'trainer':['Trainer briefing and evaluation'],'logistics':['Improve venue and materials'],'impact':['Post-training follow-up with the manager after 30 days']
 };
 const svList=()=>list('surveys').sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-const svAnswers=s=>(S.subs||[]).filter(x=>x.form==='survey'&&(x.ref===s._id||(x.data&&x.data._sid===s._id)));
+const svAnswers=s=>(S.subs||[]).filter(x=>x.form==='survey'&&(x.ref===s._id||(x.data&&x.data._sid===s._id)||(s.short&&(x.ref===s.short||(x.data&&x.data._sid===s.short)))));
 async function svLink(s){const def={title:s.title,intro:s.intro,lang:s.lang||'en',anonymous:s.anonymous!==false,demo:s.demo||[],depts:s.depts||[],closed:s.status==='Closed',questions:(s.questions||[]).map(q=>({id:q.id,type:q.type,text:q.text,options:q.options,req:q.req}))};return formLink('survey',{s:s._id,d:await FORMS.packDef(def)})}
 function qScore(q,v){v=+v;if(v===0&&q.type!=='nps')return null;if(isNaN(v))return null;if(q.type==='likert'||q.type==='sat')return (v-1)/4*100;if(q.type==='nps')return v*10;return null}
 function svAnalysis(s,rows){
@@ -62,8 +62,9 @@ function vSurveys(v){
   v.innerHTML=`<div class="tabs">${tabs.map(([k,l])=>`<button data-t="${k}" class="${SV.tab===k?'on':''}">${l}${k==='answers'&&rows.length?`<span class="cnt" style="background:var(--teal)">${rows.length}</span>`:''}</button>`).join('')}</div><div id="svw"></div>`;
   $$('.tabs button',v).forEach(b=>b.onclick=()=>{SV.tab=b.dataset.t;vSurveys(v)});
   $('#sback').onclick=()=>{SV.id=null;vSurveys(v)};$('#slink').onclick=()=>surveyLinkDialog(s);
-  const cl=$('#sclose');if(cl)cl.onclick=async()=>{await put('surveys',s._id,{...s,status:'Closed'});toast('Survey closed — the link now shows “closed” (send the new link to make it official)')};
-  const op=$('#sopen');if(op)op.onclick=async()=>{await put('surveys',s._id,{...s,status:'Live'})};
+  const pubSync=async closed=>{if(s.short&&S.pubsurveys&&S.pubsurveys.get(s.short))await put('pubsurveys',s.short,{...S.pubsurveys.get(s.short),closed})};
+  const cl=$('#sclose');if(cl)cl.onclick=async()=>{await put('surveys',s._id,{...s,status:'Closed'});await pubSync(true);toast('Survey closed — the link now shows “closed”')};
+  const op=$('#sopen');if(op)op.onclick=async()=>{await put('surveys',s._id,{...s,status:'Live'});await pubSync(false)};
   const w=$('#svw');({build:svBuild,results:svResults,gap:svGap,answers:svRows})[SV.tab](w,s,rows,v);
 }
 function newSurvey(){
@@ -75,7 +76,7 @@ function newSurvey(){
 async function surveyLinkDialog(s){
   if((s.questions||[]).length===0){toast('Add questions first');return}
   const link=await svLink(s);if(s.status==='Draft')await put('surveys',s._id,{...s,status:'Live',liveAt:Date.now()});
-  const m=openModal({title:'Send the survey',body:`${BE.mode==='supabase'?'':`<div class="banner">The link works in the GitHub version of the system.</div>`}<p class="muted small" style="margin-top:0">Send this link to the employees (WhatsApp, email, Teams). Answers arrive here live. ${s.anonymous!==false?'Names are not collected.':''}</p><div class="row" style="flex-wrap:nowrap"><input readonly value="${esc(link)}"><button class="btn" id="cp">Copy</button><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Open</a></div><p class="small"><a href="https://wa.me/?text=${encodeURIComponent(s.title+'\n'+link)}" target="_blank" rel="noopener">Send by WhatsApp</a> · <a href="mailto:?subject=${encodeURIComponent(s.title)}&body=${encodeURIComponent((s.intro||'')+'\n\n'+link)}">Send by email</a></p><p class="muted small" style="margin-bottom:0">If you change the questions, copy the link again — older links keep the old questions.</p>`,foot:`<button class="btn" data-close>Close</button>`});
+  const m=openModal({title:'Send the survey',body:`${BE.mode==='supabase'?'':`<div class="banner">The link works in the GitHub version of the system.</div>`}<p class="muted small" style="margin-top:0">Send this link to the employees (WhatsApp, email, Teams). Answers arrive here live. ${s.anonymous!==false?'Names are not collected.':''}</p><div class="row" style="flex-wrap:nowrap"><input readonly value="${esc(link)}"><button class="btn" id="cp">Copy</button><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Open</a></div><p class="small"><a href="https://wa.me/?text=${encodeURIComponent(s.title+'\n'+link)}" target="_blank" rel="noopener">Send by WhatsApp</a> · <a href="mailto:?subject=${encodeURIComponent(s.title)}&body=${encodeURIComponent((s.intro||'')+'\n\n'+link)}">Send by email</a></p><p class="muted small" style="margin-bottom:0">If you change the questions, press “Get the link” again — the same short link then shows the new questions.</p>`,foot:`<button class="btn" data-close>Close</button>`});
   $('#cp',m).onclick=()=>copyText(link);
 }
 function svBuild(w,s){

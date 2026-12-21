@@ -109,8 +109,12 @@ newSurvey=function(){
     closeModal(m);SV.id=id;SV.tab='build';location.hash='surveys';setTimeout(()=>vSurveys($('#view')),300)});
 };
 /* the link carries every language */
+const shortId=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
 svLink=async function(s){const def={title:s.title,titleTr:s.titleTr||{},intro:s.intro,introTr:s.introTr||{},lang:s.lang||'en',langs:svLangs(s),anonymous:s.anonymous!==false,demo:s.demo||[],depts:s.depts||[],closed:s.status==='Closed',
-  questions:(s.questions||[]).map(q=>({id:q.id,type:q.type,text:q.text,tr:q.tr,options:q.options,optTr:q.optTr,req:q.req}))};return formLink('survey',{s:s._id,d:await FORMS.packDef(def)})};
+  questions:(s.questions||[]).map(q=>({id:q.id,type:q.type,text:q.text,tr:q.tr,options:q.options,optTr:q.optTr,req:q.req}))};
+  if(BE.mode==='supabase'){let sid=s.short;if(!sid){sid=shortId();await put('surveys',s._id,{...S.surveys.get(s._id)||s,short:sid})}
+    await put('pubsurveys',sid,{...def,surveyId:s._id,publishedAt:Date.now()});return publicBase()+'s.html?i='+sid}
+  return formLink('survey',{s:s._id,d:await FORMS.packDef(def)})};
 
 /* survey page: “show results in” language switch + translations in the designer */
 {const _vs=vSurveys;vSurveys=function(v){_vs(v);if(!SV.id)return;const s=S.surveys.get(SV.id);if(!s)return;

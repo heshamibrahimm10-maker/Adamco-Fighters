@@ -1,6 +1,6 @@
 /* ============ Router & shell ============ */
 {
-const NAV=[['home','Home','home'],['tasks','Tasks & deadlines','check'],['recruitment','Recruitment','ta'],['personnel','Personnel','per'],['org','Org Chart','org'],['od','OD','od'],['performance','Performance','perf'],['ld','L&D','ld'],['payroll','Payroll changes','pay'],['surveys','Surveys','rep'],['forms','Forms','od'],['files','Files & imports','doc'],['reports','Reports','rep']];
+const NAV=[['home','Home','home'],['tasks','Tasks & deadlines','check'],['recruitment','Recruitment','ta'],['personnel','Personnel','per'],['attendance','Attendance & self-service','check'],['org','Org Chart','org'],['od','OD','od'],['performance','Performance','perf'],['ld','L&D','ld'],['payroll','Payroll changes','pay'],['surveys','Surveys','rep'],['forms','Forms','od'],['files','Files & imports','doc'],['reports','Reports','rep']];
 window.setTop=function(title,sub,actions=''){
   $('#top').innerHTML=`<button class="btn menu-btn" id="menuBtn" aria-label="Menu">${ic('menu')}</button><div><h1>${esc(title)}</h1><div class="sub">${esc(sub||'')}</div></div><span class="sp"></span><div class="row">${actions}${bellHTML()}</div>`;
   $('#menuBtn').onclick=()=>$('#side').classList.toggle('open');$('#bell').onclick=openAlerts;
@@ -17,7 +17,7 @@ window.render=function(){
   const ae=document.activeElement;if(key===lastRoute&&ae&&v.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;
   if(key===lastRoute&&v._refresh){v._refresh();refreshDrawerSafe();return}
   v._refresh=null;
-  ({home:vHome,recruitment:x=>vRecruit(x,sub||'jobs'),personnel:x=>vPersonnel(x,sub||'onboarding'),org:vOrg,od:x=>vOD(x,sub||'joiners'),performance:x=>vPerf(x,sub),ld:x=>vLD(x,sub||'trainings'),payroll:vPayroll,forms:x=>vForms(x,sub||'forms'),files:vDocs,reports:vReports,tasks:vTasks,surveys:vSurveys})[base](v);
+  ({home:vHome,recruitment:x=>vRecruit(x,sub||'jobs'),personnel:x=>vPersonnel(x,sub||'onboarding'),org:vOrg,od:x=>vOD(x,sub||'joiners'),performance:x=>vPerf(x,sub),ld:x=>vLD(x,sub||'trainings'),payroll:vPayroll,forms:x=>vForms(x,sub||'forms'),files:vDocs,reports:vReports,tasks:vTasks,surveys:vSurveys,attendance:x=>vAttendance(x,sub)})[base](v);
   if(key===lastRoute)scrollTo(0,y);else scrollTo(0,0);
   lastRoute=key;refreshDrawerSafe();
 };
