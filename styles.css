@@ -411,3 +411,25 @@ td .nm{font-weight:500}
 .ncard.nd{opacity:.6;border-inline-start-color:var(--good)}
 .npanel{border-color:var(--gold)}
 .nrep{margin-top:6px;padding:6px 10px;background:var(--teal-l);border-radius:8px;font-size:13px}
+
+/* project dashboard (compact) */
+.gp-top{display:grid;grid-template-columns:150px 1fr minmax(260px,1.2fr);gap:14px;align-items:stretch;margin-bottom:12px}
+.gp-ring{--p:0;border-radius:50%;aspect-ratio:1;background:conic-gradient(var(--teal) calc(var(--p)*1%),var(--line) 0);display:grid;place-content:center;text-align:center;position:relative;align-self:center}
+.gp-ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--panel)}
+.gp-ring b,.gp-ring span{position:relative}.gp-ring b{font-size:28px;color:var(--teal);line-height:1}.gp-ring span{font-size:11px;color:var(--ink2)}
+.gp-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.gp-kp div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.gp-kp b{display:block;font-size:22px}.gp-kp span{font-size:11.5px;color:var(--ink2)}
+.gp-ins{background:var(--teal-l);border-radius:12px;padding:10px 14px;font-size:13px}.gp-ins ul{margin:4px 0 0;padding-inline-start:18px}.gp-ins li{margin:2px 0}
+.grid.g3c{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gp-row{display:grid;grid-template-columns:minmax(120px,1.6fr) 1.6fr 42px 44px;gap:8px;align-items:center;font-size:12.5px;margin:5px 0}.gp-row b{text-align:end}
+table.cmp td,table.cmp th{padding:5px 7px}table.cmp .gm{min-width:32px;min-height:26px;font-size:12px}
+@media(max-width:1000px){.gp-top{grid-template-columns:120px 1fr}.gp-ins{grid-column:1/-1}.grid.g3c{grid-template-columns:1fr}}
+/* competency — all levels */
+.cfall td{font-size:12.5px;vertical-align:top}.cfall tr.eff td:not(:first-child){border-top:2px solid var(--good-bg,#e7f7ea)}.cfall td.ind{font-weight:600;font-size:11.5px}
+.cfall tr.eff td.ind{color:var(--good)}.cfall tr.ineff td.ind{color:var(--crit)}.cfall tr.ineff td:not(.ind):not([rowspan]){color:var(--ink2)}
+/* JD exactly as Word */
+.jdx{font-size:12.5px;color:#14212a}.jdx table{width:100%;border-collapse:collapse;margin:0 0 10px}.jdx td{border:1px solid #9fb3b8;padding:6px 9px;vertical-align:top;background:#fff}
+.jdx p{margin:3px 0}.jdx ul{margin:3px 0 6px;padding-inline-start:22px}.jdx li{margin:2px 0}
+.jdx tr.jdsec td{background:#007380;color:#fff;font-weight:700;font-size:13.5px}.jdx tr.jdsec td *{color:#fff}
+.jdx table.jdhead td{background:#e6f2f3}.jdx p.jdcap{font-weight:700;color:#007380;margin-top:10px}
+.jdx[contenteditable=true]{outline:2px dashed var(--gold);outline-offset:6px}
+#svw[dir=rtl] .kpi .v,#svw[dir=rtl] td b{direction:ltr;unicode-bidi:isolate}

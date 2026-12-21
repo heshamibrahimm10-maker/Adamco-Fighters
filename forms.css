@@ -109,3 +109,7 @@ body.fpage{margin:0;background:#E9EEF0;font-family:Lato,"Cairo",Arial,sans-serif
 .fsvy .lko input:focus-visible+.lkb{outline:2px solid #D7263D;outline-offset:2px}
 .fsvy select.fi{max-width:320px}
 @media(max-width:520px){.fsvy .lkl{font-size:9.5px}.fsvy .lk.nps{grid-template-columns:repeat(6,1fr)}}
+
+.fsvy .lpick{text-align:center;padding:24px 10px 30px}.fsvy .lpick h2{font-size:20px;color:#0B3D4F;margin:6px 0}.fsvy .lpick p{color:#5b6870;margin:0 0 18px}
+.fsvy .lpick button{display:block;width:100%;max-width:300px;margin:10px auto;min-height:52px;border-radius:12px;border:1.5px solid #007380;background:#fff;color:#007380;font:700 17px Lato,Cairo,Arial,sans-serif;cursor:pointer}
+.fsvy .lpick button:hover{background:#007380;color:#fff}

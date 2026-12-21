@@ -19,7 +19,7 @@ function boxStyle(n){
 }
 function vchartHTML(p,{edit=false}={}){
   const L=layoutPage(p);const W=L.W*PX,H=L.H*PX;
-  const lines=L.links.map(k=>`<polyline points="${k.pts.map(([x,y])=>`${(x*PX).toFixed(1)},${(y*PX).toFixed(1)}`).join(' ')}" fill="none" stroke="${esc(k.color||'#002060')}" stroke-width="1.6" ${k.dash?'stroke-dasharray="7 5"':''} marker-end="url(#arw)"/>`).join('');
+  const lines=L.links.map(k=>`<polyline points="${k.pts.map(([x,y])=>`${(x*PX).toFixed(1)},${(y*PX).toFixed(1)}`).join(' ')}" fill="none" stroke="${esc(k.color||'#002060')}" stroke-width="1.6" ${k.dash?'stroke-dasharray="7 5"':''}${k.arrowEnd===false?'':' marker-end="url(#arw)"'}${k.arrowStart?' marker-start="url(#arw)"':''}/>`).join('');
   const labels=(p.labels||[]).map(l=>{const st=`left:${l.x*PX}px;top:${l.y*PX}px;width:${l.w*PX}px;height:${l.h*PX}px`;
     if(l.kind==='logo')return `<div class="vlogo" style="${st}"><img src="logo.png" alt="Adamco Pharm"></div>`;
     if(l.kind==='header')return `<div class="vhead" style="${st};background:${esc(l.fill)};color:${esc(l.color||'#fff')}">${esc(l.text)}</div>`;

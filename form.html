@@ -49,14 +49,20 @@ if(!def){
     FORMS.liveTotals(frm.querySelector('.fx'));
     if(key==='application'&&P.get('job')){const i=frm.querySelector('[name=position]');if(i)i.readOnly=true}
     if(key==='ess')FORMS.essToggle(frm.querySelector('.fx'));
-    if(key==='survey'&&vals._def){T.textContent=vals._def.title||'Survey';document.title='Adamco Pharm · '+(vals._def.title||'Survey');if(vals._def.lang==='ar')frm.querySelector('.fsend').textContent='إرسال';if(vals._def.lang==='fr')frm.querySelector('.fsend').textContent='Envoyer';return}
+    if(key==='survey'&&vals._def){const SL=vals._lang||vals._def.lang||'en';const tt=(SL!=='en'&&vals._def.titleTr&&vals._def.titleTr[SL])||vals._def.title||'Survey';T.textContent=tt;document.title='Adamco Pharm · '+tt;frm.querySelector('.fsend').textContent=SL==='ar'?'إرسال':SL==='fr'?'Envoyer':'Send';
+      const ls2=vals._def.langs||[];const box=document.getElementById('langs');if(ls2.length>1){box.innerHTML=ls2.map(l=>`<button type="button" data-sl="${l}" style="${l===SL?'background:#D7263D;color:#fff':''}">${l==='ar'?'عربي':l.toUpperCase()}</button>`).join(' ');box.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{vals._lang=b.dataset.sl;lang=b.dataset.sl;draw()})}return}
     T.textContent=(AR&&def.ar)||def.title;document.title=`Adamco Pharm · ${def.title}`};
   const ls=key==='survey'?[]:Object.keys(def.langs);
   if(ls.length>1)document.getElementById('langs').innerHTML=ls.map(l=>`<button type="button" data-l="${l}" style="${l===lang?'background:#D7263D;color:#fff':''}">${l.toUpperCase()}</button>`).join(' ');
   document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;document.querySelectorAll('[data-l]').forEach(x=>x.style.cssText=x===b?'background:#D7263D;color:#fff':'');draw()});
   (async()=>{try{const c=sbClient();if(c){const {data}=await c.auth.getSession();staff=!!(data&&data.session)}}catch(e){}
     if(key==='survey'){try{vals._def=await FORMS.unpackDef(P.get('d'));lang=vals._def.lang||'en'}catch(e){frm.outerHTML='<div class="done"><h2>This survey link is incomplete</h2><p>Please open the full link you received.</p></div>';return}
-      if(vals._def.closed){frm.outerHTML=`<div class="done"><img src="logo.png" alt="Adamco Pharm" style="width:160px"><h2>${vals._def.title||'Survey'}</h2><p>This survey is closed. Thank you.</p></div>`;return}}
+      if(vals._def.closed){frm.outerHTML=`<div class="done"><img src="logo.png" alt="Adamco Pharm" style="width:160px"><h2>${vals._def.title||'Survey'}</h2><p>This survey is closed. Thank you.</p></div>`;return}
+      const ls2=vals._def.langs||[];if(ls2.length>1&&!vals._lang){const pl=P.get('lang');if(pl&&ls2.includes(pl)){vals._lang=pl;lang=pl}else{
+        const tt=l=>(l!=='en'&&vals._def.titleTr&&vals._def.titleTr[l])||vals._def.title;
+        frm.innerHTML=`<div class="fx fsvy"><div class="hd"><img src="logo.png" alt="Adamco Pharm"></div><div class="lpick"><h2>${tt('en')}</h2><p>Choose your language · اختر اللغة · Choisissez votre langue</p>${ls2.map(l=>`<button type="button" data-pick="${l}">${l==='ar'?'عربي':l==='fr'?'Français':'English'}</button>`).join('')}</div></div>`;
+        T.textContent=vals._def.title||'Survey';
+        frm.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{vals._lang=b.dataset.pick;lang=b.dataset.pick;frm.innerHTML='';draw();window.scrollTo(0,0)});return}}}
     draw()})();
   frm.onsubmit=async e=>{e.preventDefault();
     const fx=frm.querySelector('.fx');const bad=[...fx.querySelectorAll('[required]')].find(el=>el.type==='checkbox'?!el.checked:el.type==='file'?!el.files.length:!el.value.trim());
@@ -65,7 +71,7 @@ if(!def){
     if(!sbReady()){T.textContent='This form is not connected yet (config.js).';return}
     const btn=fx.querySelector('.fsend')||frm.querySelector('.fsend');btn.disabled=true;btn.textContent=L(msg.sending);
     try{const data=FORMS.collect(fx);delete data.agree;const files=[];
-      if(key==='survey'){data._sid=P.get('s');data._title=vals._def.title||'';delete data._def}
+      if(key==='survey'){data._sid=P.get('s');data._title=vals._def.title||'';data._lang=vals._lang||vals._def.lang||'en';delete data._def;delete data._lang_}
       if(cvIn&&cvIn.files[0])files.push(await uploadPublicFile(cvIn.files[0],'cv'));
       const ref=key==='survey'?P.get('s'):(P.get('v')||P.get('ref')||null);const refKind=key==='survey'?'survey':P.get('v')?'vacancy':P.get('ref')?(key==='exit-interview'?'employee':'candidate'):null;
       await SUBS.publicInsert({form:key,lang,ref,refKind,job:key==='survey'?(vals._def.title||null):(data.position||data.jobTitle||P.get('job')||null),data,files});

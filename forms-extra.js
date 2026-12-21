@@ -15,20 +15,21 @@ const SCALES={
 };
 const TX={en:{send:'Send',dept:'Department',country:'Country / branch',anon:'Your answers are anonymous.',choose:'Choose',yes:'Yes',no:'No',nps:'0 = not at all likely · 10 = extremely likely'},ar:{send:'إرسال',dept:'الإدارة',country:'الدولة / الفرع',anon:'إجاباتك سرية ولا يظهر اسمك.',choose:'اختر',yes:'نعم',no:'لا',nps:'0 = غير محتمل إطلاقًا · 10 = محتمل جدًا'},fr:{send:'Envoyer',dept:'Département',country:'Pays / site',anon:'Vos réponses sont anonymes.',choose:'Choisir',yes:'Oui',no:'Non',nps:'0 = pas du tout probable · 10 = très probable'}};
 function surveyRender(r,lang,logo){
-  const d=r.v._def||{questions:[]};const L=d.lang||'en';const T=TX[L]||TX.en;const rtl=L==='ar';
+  const d=r.v._def||{questions:[]};const L=r.v._lang||d.lang||'en';const T=TX[L]||TX.en;const rtl=L==='ar';
+  const tr=(o,base)=>(L!=='en'&&o&&o[L])||base;
   const qs=d.questions||[];let n=0;
   const demo=(d.demo||[]).map(k=>k==='dept'?`<label class="sq"><span class="sqt">${T.dept}</span>${r.sel('_dept',d.depts&&d.depts.length?d.depts:['Sales','Marketing','Finance','HR','Admin','Supply Chain','Regulatory Affairs','IT','Legal','Medical','Other'])}</label>`:k==='country'?`<label class="sq"><span class="sqt">${T.country}</span>${r.sel('_country',['Egypt','Niger','Burkina Faso','Mali'])}</label>`:'').join('');
-  return `<div class="hd"><img src="${logo}" alt="Adamco Pharm"></div><div class="tt" ${rtl?'dir="rtl"':''}><b>${E(d.title||'Survey')}</b></div>
-  <div class="svy" ${rtl?'dir="rtl"':''}>${d.intro?`<p class="sintro">${E(d.intro).replace(/\n/g,'<br>')}</p>`:''}${d.anonymous!==false?`<p class="sanon">🔒 ${T.anon}</p>`:''}${demo}
+  return `<div class="hd"><img src="${logo}" alt="Adamco Pharm"></div><div class="tt" ${rtl?'dir="rtl"':''}><b>${E(tr(d.titleTr,d.title)||'Survey')}</b></div>
+  <div class="svy" ${rtl?'dir="rtl"':''}>${d.intro?`<p class="sintro">${E(tr(d.introTr,d.intro)).replace(/\n/g,'<br>')}</p>`:''}${d.anonymous!==false?`<p class="sanon">🔒 ${T.anon}</p>`:''}${demo}
   ${qs.map(q=>{const id='q_'+q.id;n++;const req=q.req!==false&&q.type!=='text';
     let body='';
     if(q.type==='likert'||q.type==='sat'){const lab=(SCALES[q.type==='sat'?'sat':'agree'][L]||SCALES.agree.en);body=`<div class="lk">${lab.map((l,i)=>r.ed?`<label class="lko"><input type="radio" name="${id}" value="${i+1}"${String(r.v[id])===String(i+1)?' checked':''}${req&&!i?' required':''}><span class="lkb">${i+1}</span><span class="lkl">${E(l)}</span></label>`:`<span class="lko ${String(r.v[id])===String(i+1)?'on':''}"><span class="lkb">${i+1}</span><span class="lkl">${E(l)}</span></span>`).join('')}</div>`}
     else if(q.type==='nps'){body=`<div class="lk nps">${Array.from({length:11},(_,i)=>r.ed?`<label class="lko"><input type="radio" name="${id}" value="${i}"${String(r.v[id])===String(i)?' checked':''}${req&&!i?' required':''}><span class="lkb">${i}</span></label>`:`<span class="lko ${String(r.v[id])===String(i)?'on':''}"><span class="lkb">${i}</span></span>`).join('')}</div><div class="muted small">${T.nps}</div>`}
     else if(q.type==='yesno'){body=`<div class="opts">${r.rd(id,'Yes',T.yes)}${r.rd(id,'No',T.no)}</div>`}
-    else if(q.type==='choice'){body=`<div class="opts" style="flex-direction:column;align-items:flex-start">${(q.options||[]).map(o=>r.rd(id,o,E(o))).join('')}</div>`}
-    else if(q.type==='multi'){body=`<div class="opts" style="flex-direction:column;align-items:flex-start">${(q.options||[]).map((o,i)=>r.ck(id+'__'+i,E(o))).join('')}</div>`}
+    else if(q.type==='choice'){const ol=(L!=='en'&&q.optTr&&q.optTr[L]&&q.optTr[L].length===(q.options||[]).length)?q.optTr[L]:q.options||[];body=`<div class="opts" style="flex-direction:column;align-items:flex-start">${(q.options||[]).map((o,i)=>r.rd(id,o,E(ol[i]||o))).join('')}</div>`}
+    else if(q.type==='multi'){const ol=(L!=='en'&&q.optTr&&q.optTr[L]&&q.optTr[L].length===(q.options||[]).length)?q.optTr[L]:q.options||[];body=`<div class="opts" style="flex-direction:column;align-items:flex-start">${(q.options||[]).map((o,i)=>r.ck(id+'__'+i,E(ol[i]||o))).join('')}</div>`}
     else body=r.ta(id,{rows:3});
-    return `<div class="sq"><span class="sqt"><b>${n}.</b> ${E(q.text)}${req?' <i style="color:#D7263D">*</i>':''}</span>${body}</div>`}).join('')}</div>`;
+    return `<div class="sq"><span class="sqt"><b>${n}.</b> ${E(tr(q.tr,q.text))}${req?' <i style="color:#D7263D">*</i>':''}</span>${body}</div>`}).join('')}</div>`;
 }
 /* employee self-service request */
 const ESS_TYPES=[['leave','Leave request','طلب إجازة','Demande de congé'],['letter','HR letter (salary / experience / to whom it may concern)','طلب خطاب (مفردات مرتب / خبرة / لمن يهمه الأمر)','Attestation RH'],['ticket','Travel ticket request','طلب تذكرة سفر','Demande de billet'],['update','Update my data (address, phone, family, bank)','تحديث بياناتي','Mise à jour de mes données'],['medical','Medical insurance request','طلب تأمين طبي','Assurance médicale'],['loan','Loan / advance request','طلب سلفة','Demande d’avance'],['complaint','Complaint or suggestion','شكوى أو اقتراح','Réclamation ou suggestion'],['other','Other','أخرى','Autre']];

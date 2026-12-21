@@ -1,6 +1,6 @@
 /* ============ OD: Global Excellence Project · Authority Matrix · Competency Framework · JDs ============ */
 const kb=k=>S.kb.get(k)||null;
-const OD_TABS=[['joiners','New joiners'],['coverage','Coverage — all employees'],['project','Global Excellence Project'],['authority','Authority Matrix'],['competency','Competency Framework'],['jds','Job descriptions']];
+const OD_TABS=[['joiners','New joiners'],['coverage','Coverage — all employees'],['project','Global Excellence Project'],['authority','Authority Matrix'],['competency','Competency Framework'],['jds','Job descriptions'],['exits','Exit interviews']];
 const _vODBase=vOD;
 vOD=function(v,sub){
   if(sub)ODS.tab=sub;
@@ -12,40 +12,9 @@ vOD=function(v,sub){
   const nj=list('emps').filter(e=>e.od&&!e.od.completedAt&&e.status!=='Resigned');
   v.innerHTML=`<div class="tabs">${OD_TABS.map(([k,l])=>`<button data-t="${k}" class="${ODS.tab===k?'on':''}">${l}${k==='joiners'&&nj.length?`<span class="cnt">${nj.length}</span>`:''}</button>`).join('')}</div><div id="odv"></div>`;
   $$('.tabs button',v).forEach(b=>b.onclick=()=>location.hash=b.dataset.t==='joiners'?'od':'od-'+b.dataset.t);
-  const w=$('#odv');({project:odProject,authority:odAuthority,competency:odCompetency,jds:odJDs})[ODS.tab](w,v);
+  const w=$('#odv');({project:odProject,authority:odAuthority,competency:odCompetency,jds:odJDs,exits:x=>peExits(x)})[ODS.tab](w,v);
 };
 const noData=(what,file)=>`<div class="card pad empty"><b>${what} isn't loaded yet</b>Load the update file in Files & imports → Backup & move data → Restore a backup${file?` (it holds ${esc(file)})`:''}.</div>`;
-
-/* ---------- Global Excellence Project ---------- */
-const GP={country:'',dept:'',q:'',del:'',st:''};
-const GEP_MARK={done:'√',pending:'✗',na:'N/A','':'—'};
-function odProject(w,v){
-  const g=kb('gep');if(!g){w.innerHTML=noData('The Global Excellence Project','the project sheet');return}
-  const D=g.deliverables;const UP=['sess','jd','kpi','appr'],PT=['pms','tm'];
-  const stat=(es,keys)=>{let s=0,d=0;es.forEach(e=>keys.forEach(k=>{if(e[k]&&e[k]!=='na'){s++;if(e[k]==='done')d++}}));return {s,d,p:s?d/s:0}};
-  const draw=()=>{const q=norm(GP.q);
-    const es=g.emps.filter(e=>(!GP.country||e.country===GP.country)&&(!GP.dept||e.dept===GP.dept)&&(!q||norm(e.name+' '+e.title).includes(q))&&(!GP.del||!GP.st||e[GP.del]===GP.st));
-    const up=stat(es,UP),pt=stat(es,PT),all=stat(es,D.map(x=>x[0]));const pend=es.reduce((n,e)=>n+D.filter(([k])=>e[k]==='pending').length,0);
-    const byC=uniq(es.map(e=>e.country)).map(c=>[c,Math.round(stat(es.filter(e=>e.country===c),D.map(x=>x[0])).p*100)]);
-    const byD=uniq(es.map(e=>e.dept)).map(c=>[c,Math.round(stat(es.filter(e=>e.dept===c),D.map(x=>x[0])).p*100)]).sort((a,b)=>a[1]-b[1]);
-    $('#gpw',w).innerHTML=`<div class="kpis"><div class="kpi hero"><div class="l">Overall project</div><div class="v">${Math.round(all.p*100)}%</div><div class="n">${all.d} of ${all.s} items done</div></div><div class="kpi"><div class="l">Up to appraisal</div><div class="v">${Math.round(up.p*100)}%</div><div class="n">${up.d} of ${up.s} items</div></div><div class="kpi"><div class="l">PMS & Talent Mapping</div><div class="v">${Math.round(pt.p*100)}%</div><div class="n">${pt.d} of ${pt.s} items</div></div><div class="kpi"><div class="l">Pending items</div><div class="v" style="color:${pend?'var(--crit)':'inherit'}">${pend}</div><div class="n">${es.length} employees in view</div></div></div>
-    <div class="card" style="margin-bottom:14px"><div class="pad" style="padding:16px 18px 4px"><h3>Progress by deliverable</h3></div><div class="tbl-wrap"><table class="stack"><thead><tr><th>Deliverable</th><th>In scope</th><th>Done √</th><th>Pending ✗</th><th>Out of scope</th><th style="width:30%">Completion</th></tr></thead><tbody>
-    ${D.map(([k,l])=>{const s=es.filter(e=>e[k]&&e[k]!=='na').length,d=es.filter(e=>e[k]==='done').length,na=es.filter(e=>e[k]==='na').length;const p=pct(d,s);return `<tr><td><b>${esc(l)}</b></td><td>${s}</td><td>${d}</td><td>${s-d?`<a href="#" data-pend="${k}">${s-d}</a>`:0}</td><td class="muted">${na}</td><td><div class="row" style="flex-wrap:nowrap"><div class="pbar" style="flex:1"><i style="width:${p}%;background:${p>=90?'var(--good)':p>=60?'var(--teal)':p>=30?'var(--warn)':'var(--crit)'}"></i></div><b style="width:42px;text-align:end">${p}%</b></div></td></tr>`}).join('')}</tbody></table></div></div>
-    <div class="grid g2" style="margin-bottom:14px"><div class="card pad"><h3>By country</h3>${barsHTML(byC,{max:100,fmt:x=>x+'%'})}</div><div class="card pad"><h3>By department — lowest first</h3>${barsHTML(byD,{max:100,fmt:x=>x+'%'})}</div></div>
-    <div class="card"><div class="pad" style="padding:16px 18px 4px"><h3>Employees <span class="muted small" style="font-weight:400">· click a mark to change it (√ → ✗ → N/A)</span></h3></div><div class="tbl-wrap"><table class="stack gept"><thead><tr><th>#</th><th>Employee</th><th>Country</th><th>Department</th>${D.map(([k,l])=>`<th title="${esc(l)}">${esc({sess:'Sess.',jd:'JDs',kpi:'KPIs',appr:'Appr.',pms:'PMS',tm:'TM'}[k]||l)}</th>`).join('')}<th>Done</th><th>Notes</th></tr></thead><tbody>
-    ${es.map(e=>{const s=stat([e],D.map(x=>x[0]));return `<tr data-n="${e.n}"><td class="muted">${e.n}</td><td><span class="nm">${esc(e.name)}</span><div class="muted small">${esc(e.title)}</div></td><td>${esc(e.country)}</td><td>${esc(e.dept)}</td>${D.map(([k])=>`<td><button class="gm ${e[k]||'x'}" data-k="${k}" aria-label="${k} ${e[k]||''}">${GEP_MARK[e[k]||'']}</button></td>`).join('')}<td><b>${s.s?Math.round(s.p*100)+'%':'—'}</b></td><td class="small">${esc(e.notes||'')}</td></tr>`}).join('')}</tbody></table></div></div>`;
-    $$('[data-pend]',w).forEach(a=>a.onclick=ev=>{ev.preventDefault();GP.del=a.dataset.pend;GP.st='pending';$('#gdel',w).value=GP.del;$('#gst',w).value='pending';draw()});
-    $$('.gept tr[data-n]',w).forEach(r=>$$('[data-k]',r).forEach(b=>b.onclick=async()=>{const n=+r.dataset.n,k=b.dataset.k;const nx={done:'pending',pending:'na',na:'done','':'done'};const emps=g.emps.map(e=>e.n===n?{...e,[k]:nx[e[k]||'']}:e);
-      try{await put('kb','gep',{...g,emps});}catch(e){}}));
-  };
-  w.innerHTML=`<div class="filters"><input class="search" id="gq" placeholder="Search employee" value="${esc(GP.q)}"><select id="gc"><option value="">All countries</option>${opt(uniq(g.emps.map(e=>e.country)),GP.country)}</select><select id="gd"><option value="">All departments</option>${opt(uniq(g.emps.map(e=>e.dept)),GP.dept)}</select><select id="gdel"><option value="">Any deliverable</option>${opt(D,GP.del)}</select><select id="gst"><option value="">Any status</option>${opt([['done','Done √'],['pending','Pending ✗'],['na','Out of scope']],GP.st)}</select><span style="flex:1"></span><button class="btn" id="gtk">Tasks & deadlines</button><button class="btn" id="gx">${ic('dl')}Excel</button><button class="btn" id="gpdf">${ic('pdf')}PDF</button></div><div id="gpw"></div>`;
-  let t;$('#gq',w).oninput=e=>{clearTimeout(t);t=setTimeout(()=>{GP.q=e.target.value;draw()},200)};
-  $('#gc',w).onchange=e=>{GP.country=e.target.value;draw()};$('#gd',w).onchange=e=>{GP.dept=e.target.value;draw()};$('#gdel',w).onchange=e=>{GP.del=e.target.value;draw()};$('#gst',w).onchange=e=>{GP.st=e.target.value;draw()};
-  $('#gtk',w).onclick=()=>{TK.proj='Global Excellence Project';TK.st='all';location.hash='tasks'};
-  $('#gx',w).onclick=()=>downloadXLSX(`Global Excellence Project ${todayISO()}.xlsx`,[{name:'Employees',rows:g.emps.map(e=>({'#':e.n,Country:e.country,Name:e.name,Department:e.dept,'Job Title':e.title,'Hiring Date':e.hireDate||'',...Object.fromEntries(D.map(([k,l])=>[l,GEP_MARK[e[k]||'']])),Notes:e.notes||''}))},{name:'By deliverable',rows:D.map(([k,l])=>{const s=g.emps.filter(e=>e[k]&&e[k]!=='na').length,d=g.emps.filter(e=>e[k]==='done').length;return {Deliverable:l,'In scope':s,'Done':d,'Pending':s-d,'Out of scope':g.emps.filter(e=>e[k]==='na').length,'Completion %':pct(d,s)}})}]);
-  $('#gpdf',w).onclick=()=>{const el=document.createElement('div');el.className='paper';el.innerHTML=`<div class="rh"><img src="logo.png" alt=""><div><h2>Global Excellence Project — Analysis & Dashboard</h2><p class="muted">${fd(todayISO())}</p></div></div>${$('#gpw',w).innerHTML}`;downloadPDF('Global Excellence Project.pdf',el,{landscape:true})};
-  v._refresh=draw;draw();
-}
 
 /* ---------- Authority Matrix ---------- */
 const AMV={tab:'matrix',q:'',type:'',area:''};
@@ -96,65 +65,183 @@ function editAM(n){
   const d=$('#amd',m);if(d)d.onclick=async()=>{if(!await confirmBox('Delete activity',`Delete <b>${esc(r.activity)}</b> from the Authority Matrix?`,'Delete',true))return;await put('kb','authority',{...a,matrix:a.matrix.filter(x=>x.n!==n)});closeModal(m)};
 }
 
-/* ---------- Competency Framework ---------- */
-const CF={lvl:1,tab:'core',q:''};
+
+/* ---------- Global Excellence Project (editable, whole-project analysis) ---------- */
+const GP={country:'',dept:'',q:'',del:'',st:''};
+const GEP_MARK={done:'√',pending:'✗',na:'N/A','':'—'};
+const gpStat=(es,keys)=>{let s=0,d=0;es.forEach(e=>keys.forEach(k=>{if(e[k]&&e[k]!=='na'){s++;if(e[k]==='done')d++}}));return {s,d,p:s?d/s:0,pend:s-d}};
+const pctCol=p=>p>=90?'var(--good)':p>=60?'var(--teal)':p>=30?'var(--warn)':'var(--crit)';
+async function saveGep(g){await put('kb','gep',g)}
+function odProject(w,v){
+  const g=kb('gep');if(!g){w.innerHTML=noData('The Global Excellence Project','the project sheet')+(canEditOD()?`<div class="row" style="margin-top:10px"><button class="btn pri" id="gup">${ic('up')}Upload the project sheet</button></div>`:'');const u=$('#gup',w);if(u)u.onclick=()=>uploadGep();return}
+  const D=g.deliverables;const K=D.map(x=>x[0]);const ed=canEditOD();
+  const tasks=list('tasks').filter(t=>t.project===g.name&&t.status!=='Cancelled');const tDone=tasks.filter(t=>t.status==='Done').length;const tLate=tasks.filter(t=>taskDue(t).k==='late').length;
+  const draw=()=>{const q=norm(GP.q);
+    const all=g.emps;const A=gpStat(all,K);
+    const es=all.filter(e=>(!GP.country||e.country===GP.country)&&(!GP.dept||e.dept===GP.dept)&&(!q||norm(e.name+' '+e.title).includes(q))&&(!GP.del||!GP.st||e[GP.del]===GP.st));
+    const V=gpStat(es,K);const filtered=es.length!==all.length;
+    const per=D.map(([k,l])=>{const x=gpStat(all,[k]);return {k,l,...x,na:all.filter(e=>e[k]==='na').length}});
+    const worst=per.filter(x=>x.s).sort((a,b)=>a.p-b.p)[0];
+    const byC=uniq(all.map(e=>e.country)).map(c=>{const x=gpStat(all.filter(e=>e.country===c),K);return [c,Math.round(x.p*100),x]});
+    const byD=uniq(all.map(e=>e.dept)).map(c=>{const x=gpStat(all.filter(e=>e.dept===c),K);return [c,Math.round(x.p*100),x]}).sort((a,b)=>a[1]-b[1]);
+    const topPend=all.map(e=>({e,n:K.filter(k=>e[k]==='pending').length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+    $('#gpw',w).innerHTML=`
+    <div class="gp-top"><div class="gp-ring" style="--p:${Math.round(A.p*100)}"><b>${Math.round(A.p*100)}%</b><span>whole project</span></div>
+      <div class="gp-kp"><div><b>${A.d}</b><span>items done of ${A.s}</span></div><div><b style="color:var(--crit)">${A.pend}</b><span>items pending</span></div><div><b>${all.length}</b><span>employees</span></div><div><b>${tasks.length?pct(tDone,tasks.length)+'%':'—'}</b><span>targets done${tLate?` · <i style="color:var(--crit);font-style:normal">${tLate} late</i>`:''}</span></div>${filtered?`<div><b>${Math.round(V.p*100)}%</b><span>in your filter (${es.length})</span></div>`:''}</div>
+      <div class="gp-ins"><b>Analysis</b><ul>${worst?`<li>Biggest gap: <b>${esc(worst.l)}</b> — ${Math.round(worst.p*100)}% (${worst.pend} pending)</li>`:''}${byC.length?`<li>Country furthest behind: <b>${esc(byC.slice().sort((a,b)=>a[1]-b[1])[0][0])}</b> ${byC.slice().sort((a,b)=>a[1]-b[1])[0][1]}%</li>`:''}${byD.length?`<li>Department furthest behind: <b>${esc(byD[0][0])}</b> ${byD[0][1]}% (${byD[0][2].pend} pending)</li>`:''}<li>Up to appraisal: <b>${Math.round(gpStat(all,K.slice(0,4)).p*100)}%</b> · PMS & TM: <b>${Math.round(gpStat(all,K.slice(4)).p*100)}%</b></li>${topPend.length?`<li>${topPend.filter(x=>x.n>=2).length} employees have 2+ items pending</li>`:''}</ul></div></div>
+    <div class="grid g3c">
+      <div class="card pad"><h3>By deliverable</h3>${per.map(x=>`<div class="gp-row"><span>${esc(x.l)}</span><div class="pbar"><i style="width:${Math.round(x.p*100)}%;background:${pctCol(x.p*100)}"></i></div><b>${Math.round(x.p*100)}%</b><a href="#" class="muted small" data-pend="${x.k}" title="Show pending">${x.pend} ✗</a></div>`).join('')}</div>
+      <div class="card pad"><h3>By country</h3>${byC.map(([c,p,x])=>`<div class="gp-row"><span>${esc(c)}</span><div class="pbar"><i style="width:${p}%;background:${pctCol(p)}"></i></div><b>${p}%</b><span class="muted small">${x.pend} ✗</span></div>`).join('')}</div>
+      <div class="card pad"><h3>By department</h3><div style="max-height:230px;overflow:auto">${byD.map(([c,p,x])=>`<div class="gp-row"><span>${esc(c)}</span><div class="pbar"><i style="width:${p}%;background:${pctCol(p)}"></i></div><b>${p}%</b><span class="muted small">${x.pend} ✗</span></div>`).join('')}</div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><div class="tbl-wrap"><table class="stack gept cmp"><thead><tr><th>#</th><th>Employee</th><th>Country</th><th>Department</th>${D.map(([k,l])=>`<th title="${esc(l)}">${esc(l.replace(/Project |Job Descriptions \(JDs\)|Appraisal Forms|Awareness Session|Talent Mapping/g,m=>({'Project ':'','Job Descriptions (JDs)':'JDs','Appraisal Forms':'Appr.','Awareness Session':'Sess.','Talent Mapping':'TM'}[m])).trim())}</th>`).join('')}<th>Done</th><th>Notes</th>${ed?'<th></th>':''}</tr></thead><tbody>
+    ${es.map(e=>{const s=gpStat([e],K);return `<tr data-n="${e.n}"><td class="muted">${e.n}</td><td><span class="nm">${esc(e.name)}</span><div class="muted small">${esc(e.title)}</div></td><td>${esc(e.country)}</td><td>${esc(e.dept)}</td>${D.map(([k])=>`<td><button class="gm ${e[k]||'x'}" data-k="${k}" ${ed?'':'disabled'}>${GEP_MARK[e[k]||'']}</button></td>`).join('')}<td><b style="color:${pctCol(s.p*100)}">${s.s?Math.round(s.p*100)+'%':'—'}</b></td><td class="small">${esc(e.notes||'')}</td>${ed?`<td><button class="btn sm" data-ed>${ic('edit')}</button></td>`:''}</tr>`}).join('')||`<tr><td colspan="${7+D.length}" class="muted">Nothing matches</td></tr>`}</tbody></table></div></div>`;
+    $$('[data-pend]',w).forEach(a=>a.onclick=ev=>{ev.preventDefault();GP.del=a.dataset.pend;GP.st='pending';$('#gdel',w).value=GP.del;$('#gst',w).value='pending';draw()});
+    $$('.gept tr[data-n]',w).forEach(r=>{const n=+r.dataset.n;
+      $$('[data-k]',r).forEach(b=>b.onclick=async()=>{const k=b.dataset.k;const nx={done:'pending',pending:'na',na:'done','':'done'};const cur=kb('gep');await saveGep({...cur,emps:cur.emps.map(e=>e.n===n?{...e,[k]:nx[e[k]||'']}:e)})});
+      const eb=$('[data-ed]',r);if(eb)eb.onclick=()=>editGepEmp(n)});
+  };
+  w.innerHTML=`<div class="row" style="margin-bottom:10px"><h3 style="margin:0;font-size:17px">${esc(g.name)}</h3>${ed?`<button class="btn sm ghost" id="gren" title="Rename">${ic('edit')}</button>`:''}<span class="sp"></span><span class="muted small">${esc(g.source||'')}${g.loaded?' · '+fd(g.loaded):''}</span></div>
+  <div class="filters"><input class="search" id="gq" placeholder="Search employee" value="${esc(GP.q)}"><select id="gc"><option value="">All countries</option>${opt(uniq(g.emps.map(e=>e.country)),GP.country)}</select><select id="gd"><option value="">All departments</option>${opt(uniq(g.emps.map(e=>e.dept)),GP.dept)}</select><select id="gdel"><option value="">Any deliverable</option>${opt(D,GP.del)}</select><select id="gst"><option value="">Any status</option>${opt([['done','Done √'],['pending','Pending ✗'],['na','Out of scope']],GP.st)}</select><span style="flex:1"></span>
+   ${ed?`<button class="btn" id="gadd">${ic('plus')}Employee</button><button class="btn" id="gdl">Deliverables</button><button class="btn" id="gup">${ic('up')}Upload sheet</button>`:''}<button class="btn" id="gtk">Targets</button><button class="btn" id="gx">${ic('dl')}Excel</button><button class="btn" id="gpdf">${ic('pdf')}PDF</button></div><div id="gpw"></div>`;
+  let t;$('#gq',w).oninput=e=>{clearTimeout(t);t=setTimeout(()=>{GP.q=e.target.value;draw()},200)};
+  $('#gc',w).onchange=e=>{GP.country=e.target.value;draw()};$('#gd',w).onchange=e=>{GP.dept=e.target.value;draw()};$('#gdel',w).onchange=e=>{GP.del=e.target.value;draw()};$('#gst',w).onchange=e=>{GP.st=e.target.value;draw()};
+  $('#gtk',w).onclick=()=>{TK.proj=g.name;TK.st='all';location.hash='tasks'};
+  if(ed){$('#gadd',w).onclick=()=>editGepEmp(null);$('#gdl',w).onclick=editGepDeliverables;$('#gup',w).onclick=uploadGep;
+    $('#gren',w).onclick=async()=>{const n=prompt('Project name',g.name);if(n&&n.trim()){const old=g.name;await saveGep({...kb('gep'),name:n.trim()});for(const tk of list('tasks').filter(x=>x.project===old))await patch('tasks',tk._id,{project:n.trim()})}}}
+  $('#gx',w).onclick=()=>{const g2=kb('gep');downloadXLSX(`${g2.name} ${todayISO()}.xlsx`,[{name:'Employees',rows:g2.emps.map(e=>({'#':e.n,Country:e.country,Name:e.name,Department:e.dept,'Job Title':e.title,'Hiring Date':e.hireDate||'',...Object.fromEntries(g2.deliverables.map(([k,l])=>[l,GEP_MARK[e[k]||'']])),'Done %':gpStat([e],g2.deliverables.map(x=>x[0])).s?Math.round(gpStat([e],g2.deliverables.map(x=>x[0])).p*100):'',Notes:e.notes||''}))},{name:'By deliverable',rows:g2.deliverables.map(([k,l])=>{const x=gpStat(g2.emps,[k]);return {Deliverable:l,'In scope':x.s,Done:x.d,Pending:x.pend,'Out of scope':g2.emps.filter(e=>e[k]==='na').length,'Completion %':Math.round(x.p*100)}})},{name:'By country',rows:uniq(g2.emps.map(e=>e.country)).map(c=>{const x=gpStat(g2.emps.filter(e=>e.country===c),g2.deliverables.map(y=>y[0]));return {Country:c,Done:x.d,'In scope':x.s,'Completion %':Math.round(x.p*100)}})},{name:'By department',rows:uniq(g2.emps.map(e=>e.dept)).map(c=>{const x=gpStat(g2.emps.filter(e=>e.dept===c),g2.deliverables.map(y=>y[0]));return {Department:c,Done:x.d,'In scope':x.s,'Completion %':Math.round(x.p*100)}})}])};
+  $('#gpdf',w).onclick=()=>{const el=document.createElement('div');el.className='paper land';el.innerHTML=`<div class="rh"><img src="logo.png" alt=""><div><h2>${esc(g.name)} — Analysis & Dashboard</h2><p class="muted">${fd(todayISO())}</p></div></div>${$('#gpw',w).innerHTML}`;$$('.gm',el).forEach(b=>b.replaceWith(b.textContent));downloadPDF(`${g.name}.pdf`,el,{landscape:true})};
+  v._refresh=draw;draw();
+}
+function editGepEmp(n){
+  const g=kb('gep');const e=n!=null?g.emps.find(x=>x.n===n):{n:Math.max(0,...g.emps.map(x=>x.n))+1,country:'Egypt'};const emps=list('emps');
+  const m=openModal({title:n!=null?`Edit · ${e.name}`:'Add employee to the project',body:`<div class="grid g2">${fld('Name',`<input name="name" list="gel" value="${esc(e.name||'')}" required><datalist id="gel">${emps.filter(x=>x.status!=='Resigned').map(x=>`<option value="${esc(x.name)}">${esc(x.title)}</option>`).join('')}</datalist>`)}${fld('Country',sel('country',['Egypt','Niger','Burkina','Mali'],e.country))}${fld('Department',`<input name="dept" list="gdl2" value="${esc(e.dept||'')}"><datalist id="gdl2">${uniq(g.emps.map(x=>x.dept)).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`)}${fld('Job title',inp('title',e.title))}${g.deliverables.map(([k,l])=>fld(l,sel(k,[['','—'],['done','√ Done'],['pending','✗ Pending'],['na','N/A Out of scope']],e[k]||''))).join('')}</div><div style="margin-top:12px">${fld('Notes',`<textarea name="notes">${esc(e.notes||'')}</textarea>`)}</div>`,
+    foot:`${n!=null?`<button class="btn red" id="gdel2" style="margin-inline-end:auto">${ic('trash')}Remove</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" id="ok">Save</button>`});
+  $('[name=name]',m).onchange=ev=>{const x=emps.find(y=>norm(y.name)===norm(ev.target.value));if(x){if(!$('[name=title]',m).value)$('[name=title]',m).value=x.title||'';if(!$('[name=dept]',m).value)$('[name=dept]',m).value=x.dept||'';$('[name=country]',m).value=/niger/i.test(x.branch)?'Niger':/burkina/i.test(x.branch)?'Burkina':/mali/i.test(x.branch)?'Mali':'Egypt'}};
+  $('#ok',m).onclick=async()=>{const f=formData(m);if(!f.name){toast('Write the name');return}const cur=kb('gep');const row={...e,...f};await saveGep({...cur,emps:n!=null?cur.emps.map(x=>x.n===n?row:x):[...cur.emps,row]});closeModal(m);toast('Saved')};
+  const d=$('#gdel2',m);if(d)d.onclick=async()=>{if(!await confirmBox('Remove',`Remove <b>${esc(e.name)}</b> from the project?`,'Remove',true))return;const cur=kb('gep');await saveGep({...cur,emps:cur.emps.filter(x=>x.n!==n)});closeModal(m)};
+}
+function editGepDeliverables(){
+  const g=kb('gep');let D=g.deliverables.map(x=>[...x]);
+  const body=()=>`<p class="muted small" style="margin-top:0">Rename, add or remove what the project tracks for every employee.</p>${D.map(([k,l],i)=>`<div class="row" style="margin-bottom:6px;flex-wrap:nowrap"><input data-i="${i}" value="${esc(l)}"><button class="btn sm" data-rm="${i}">${ic('trash')}</button></div>`).join('')}<button class="btn sm" id="dadd">${ic('plus')}Deliverable</button>`;
+  const m=openModal({title:'Project deliverables',body:`<div id="dlw">${body()}</div>`,foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="ok">Save</button>`});
+  const bind=()=>{$$('[data-i]',m).forEach(i=>i.oninput=()=>D[+i.dataset.i][1]=i.value);$$('[data-rm]',m).forEach(b=>b.onclick=()=>{D.splice(+b.dataset.rm,1);$('#dlw',m).innerHTML=body();bind()});$('#dadd',m).onclick=()=>{D.push(['d'+Date.now().toString(36),'New deliverable']);$('#dlw',m).innerHTML=body();bind()}};bind();
+  $('#ok',m).onclick=async()=>{await saveGep({...kb('gep'),deliverables:D.filter(x=>x[1].trim())});closeModal(m);toast('Deliverables saved')};
+}
+function uploadGep(){
+  const m=openModal({title:'Upload the project sheet',body:`<p class="muted small" style="margin-top:0">The “Employees” sheet of the Global Excellence Project file (#, Country, Name, Department, Job Title, then √ / ✗ / N/A per deliverable). It replaces the employee list here; the targets stay in Tasks & deadlines.</p><div class="drop" id="gdz"><b>Drop the Excel file here</b><input type="file" hidden accept=".xlsx,.xls"></div><p id="gm" class="small"></p>`,foot:`<button class="btn" data-close>Close</button>`});
+  dropzone($('#gdz',m),async f=>{await lib('xlsx');const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames.find(n=>/employee/i.test(n))||wb.SheetNames[0]];const aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+    const hi=aoa.findIndex(r=>r.map(x=>String(x).trim()).includes('Name')&&r.map(x=>String(x).trim()).includes('#'));if(hi<0){$('#gm',m).textContent='Could not find the header row (#, Name …).';return}
+    const H=aoa[hi].map(x=>String(x).trim());const col=k=>H.indexOf(k);const old=kb('gep');
+    const MAPK={'Sess.':'sess','JDs':'jd','KPIs':'kpi','Appr.':'appr','PMS':'pms','TM':'tm'};const dels=H.map((h,i)=>[h,i]).filter(([h])=>MAPK[h]);
+    const st=v=>({'√':'done','✗':'pending','N/A':'na'}[String(v).trim()]||'');
+    const emps=aoa.slice(hi+1).filter(r=>/^\d+$/.test(String(r[col('#')]).trim())&&String(r[col('Name')]).trim()).map(r=>({n:+r[col('#')],country:String(r[col('Country')]||'').trim(),name:String(r[col('Name')]).trim(),dept:String(r[col('Department')]||'').trim(),title:String(r[col('Job Title')]||'').trim(),hireDate:r[col('Hiring Date')] instanceof Date?xlDate(r[col('Hiring Date')]):'',notes:col('Notes')>=0?String(r[col('Notes')]||'').trim():'',...Object.fromEntries(dels.map(([h,i])=>[MAPK[h],st(r[i])]))}));
+    if(!emps.length){$('#gm',m).textContent='No employees found.';return}
+    await saveGep({...(old||{name:'Global Excellence Project',deliverables:[['sess','Project Awareness Session'],['jd','Job Descriptions (JDs)'],['kpi','KPIs'],['appr','Appraisal Forms'],['pms','PMS Awareness Session'],['tm','Talent Mapping']]}),emps,source:f.name,loaded:todayISO()});
+    $('#gm',m).innerHTML=`<b>${emps.length}</b> employees loaded.`;toast('Project sheet loaded')});
+}
+
+/* ---------- Competency Framework (all levels, editable) ---------- */
+const CF={lvl:'all',tab:'core',q:'',ind:'both'};
 function odCompetency(w,v){
+  {const c0=kb('competency');if(c0&&c0.core.some(x=>/^competencies$/i.test(String(x.name).trim()))&&canEditOD())put('kb','competency',{...c0,core:c0.core.filter(x=>!/^competencies$/i.test(String(x.name).trim()))}).catch(()=>{})}
   const c=kb('competency');if(!c){w.innerHTML=noData('The Competency Framework','the Adamco Competency Framework');return}
-  const draw=()=>{const L=CF.lvl;const q=norm(CF.q);
+  const ed=canEditOD();
+  const draw=()=>{const c=kb('competency');const q=norm(CF.q);const lv=CF.lvl==='all'?c.levels.map((_,i)=>i):[+CF.lvl];
     let h='';
     if(CF.tab==='core'){const clusters=uniq(c.core.map(x=>x.cluster));
-      h=clusters.map(cl=>`<div class="cfc"><h3 class="cfh">${esc(cl)}</h3>${c.core.filter(x=>x.cluster===cl&&(!q||norm(x.name+' '+x.definition+' '+x.themes.map(t=>t.name+' '+t.effective.join(' ')).join(' ')).includes(q))).map(x=>`<div class="card pad comp-card"><h4>${esc(x.name)}</h4><p class="muted small" style="margin:4px 0 10px">${esc(x.definition)}</p>
-        <div class="tbl-wrap"><table class="stack cft"><thead><tr><th style="width:22%">Theme</th><th>Effective — ${esc(c.levels[L])}</th><th>Ineffective</th></tr></thead><tbody>${x.themes.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td class="eff">${esc(t.effective[L]||'')}</td><td class="ineff">${esc(t.ineffective[L]||'')}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}</div>`).join('');
+      h=clusters.map(cl=>`<div class="cfc"><h3 class="cfh">${esc(cl)}</h3>${c.core.map((x,ci)=>[x,ci]).filter(([x])=>x.cluster===cl&&(!q||norm(x.name+' '+x.definition+' '+x.themes.map(t=>t.name+' '+t.effective.join(' ')+' '+t.ineffective.join(' ')).join(' ')).includes(q))).map(([x,ci])=>`<div class="card comp-card"><div class="pad" style="padding:14px 16px 8px"><div class="row"><h4 style="flex:1">${esc(x.name)}</h4>${ed?`<button class="btn sm" data-ce="${ci}">${ic('edit')}Edit</button>`:''}</div><p class="muted small" style="margin:4px 0 0">${esc(x.definition)}</p></div>
+        <div class="tbl-wrap"><table class="stack cft cfall"><thead><tr><th style="width:13%">Theme</th><th style="width:8%">Indicator</th>${lv.map(i=>`<th>${esc(c.levels[i])}</th>`).join('')}</tr></thead><tbody>${x.themes.map(t=>[['Effective','effective','eff'],['Ineffective','ineffective','ineff']].filter(([,k])=>CF.ind==='both'||CF.ind===k).map(([lab,k,cls],j,arr)=>`<tr class="${cls}">${j===0?`<td rowspan="${arr.length}"><b>${esc(t.name)}</b></td>`:''}<td class="ind">${lab}</td>${lv.map(i=>`<td>${esc(t[k][i]||'')}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div></div>`).join('')}</div>`).join('');
     }else{const fns=uniq(c.role.map(r=>r.function));
-      h=`<div class="card"><div class="tbl-wrap"><table class="stack cft"><thead><tr><th>Function</th><th>Role competency</th><th>${esc(c.levels[L])}</th></tr></thead><tbody>${fns.map(fn=>c.role.filter(r=>r.function===fn&&(!q||norm(fn+' '+r.name+' '+r.levels.join(' ')).includes(q))).map((r,i)=>`<tr><td>${i?'':`<b>${esc(fn)}</b>`}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.levels[L]||'')}</td></tr>`).join('')).join('')}</tbody></table></div></div>`}
+      h=`<div class="card"><div class="tbl-wrap"><table class="stack cft cfall"><thead><tr><th>Function</th><th>Role competency</th>${lv.map(i=>`<th>${esc(c.levels[i])}</th>`).join('')}${ed?'<th></th>':''}</tr></thead><tbody>${fns.map(fn=>c.role.map((r,ri)=>[r,ri]).filter(([r])=>r.function===fn&&(!q||norm(fn+' '+r.name+' '+r.levels.join(' ')).includes(q))).map(([r,ri],i)=>`<tr><td>${i?'':`<b>${esc(fn)}</b>`}</td><td><b>${esc(r.name)}</b></td>${lv.map(k=>`<td>${esc(r.levels[k]||'')}</td>`).join('')}${ed?`<td><button class="btn sm" data-re="${ri}">${ic('edit')}</button></td>`:''}</tr>`).join('')).join('')}</tbody></table></div></div>`}
     $('#cfw',w).innerHTML=h;
+    $$('[data-ce]',w).forEach(b=>b.onclick=()=>editComp(+b.dataset.ce));$$('[data-re]',w).forEach(b=>b.onclick=()=>editRoleComp(+b.dataset.re));
   };
   const nT=c.core.reduce((s,x)=>s+x.themes.length,0);
   w.innerHTML=`<div class="kpis"><div class="kpi"><div class="l">Job levels</div><div class="v">${c.levels.length}</div></div><div class="kpi"><div class="l">Clusters</div><div class="v">${uniq(c.core.map(x=>x.cluster)).length}</div></div><div class="kpi"><div class="l">Core competencies</div><div class="v">${c.core.length}</div><div class="n">${nT} themes</div></div><div class="kpi"><div class="l">Role competencies</div><div class="v">${c.role.length}</div><div class="n">${uniq(c.role.map(r=>r.function)).length} functions</div></div></div>
-  <div class="filters"><div class="seg">${[['core','Core competencies'],['role','Role competencies']].map(([k,l])=>`<button data-cf="${k}" class="${CF.tab===k?'on':''}">${l}</button>`).join('')}</div><select id="cfl">${opt(c.levels.map((l,i)=>[i,l]),CF.lvl)}</select><input class="search" id="cfq" placeholder="Search competency or behaviour" value="${esc(CF.q)}"><span style="flex:1"></span><button class="btn" id="cfx">${ic('dl')}Excel</button><button class="btn" id="cfp">${ic('pdf')}PDF</button></div><div id="cfw"></div>`;
+  <div class="filters"><div class="seg">${[['core','Core competencies'],['role','Role competencies']].map(([k,l])=>`<button data-cf="${k}" class="${CF.tab===k?'on':''}">${l}</button>`).join('')}</div><select id="cfl">${opt([['all','All 4 levels'],...c.levels.map((l,i)=>[i,l])],CF.lvl)}</select><select id="cfi">${opt([['both','Effective + ineffective'],['effective','Effective only'],['ineffective','Ineffective only']],CF.ind)}</select><input class="search" id="cfq" placeholder="Search competency or behaviour" value="${esc(CF.q)}"><span style="flex:1"></span>${ed?`<button class="btn" id="cfn">${ic('plus')}Competency</button>`:''}<button class="btn" id="cfx">${ic('dl')}Excel</button><button class="btn" id="cfp">${ic('pdf')}PDF</button></div><div id="cfw"></div>`;
   $$('[data-cf]',w).forEach(b=>b.onclick=()=>{CF.tab=b.dataset.cf;$$('[data-cf]',w).forEach(x=>x.classList.toggle('on',x===b));draw()});
-  $('#cfl',w).onchange=e=>{CF.lvl=+e.target.value;draw()};let t;$('#cfq',w).oninput=e=>{clearTimeout(t);t=setTimeout(()=>{CF.q=e.target.value;draw()},200)};
-  $('#cfx',w).onclick=()=>downloadXLSX('Adamco Competency Framework.xlsx',[{name:'Core competencies',rows:c.core.flatMap(x=>x.themes.flatMap(t=>[['Effective',t.effective],['Ineffective',t.ineffective]].map(([k,arr])=>({Cluster:x.cluster,Competency:x.name,Definition:x.definition,Theme:t.name,Indicator:k,...Object.fromEntries(c.levels.map((l,i)=>[l,arr[i]||'']))}))))},{name:'Role competencies',rows:c.role.map(r=>({Function:r.function,'Role Competency':r.name,...Object.fromEntries(c.levels.map((l,i)=>[l,r.levels[i]||'']))}))}]);
-  $('#cfp',w).onclick=()=>{const el=document.createElement('div');el.className='paper';el.innerHTML=`<div class="rh"><img src="logo.png" alt=""><div><h2>Adamco Competency Framework</h2><p class="muted">${esc(c.levels[CF.lvl])} level</p></div></div>${$('#cfw',w).innerHTML}`;downloadPDF(`Adamco Competency Framework - ${c.levels[CF.lvl]}.pdf`,el)};
-  draw();
+  $('#cfl',w).onchange=e=>{CF.lvl=e.target.value;draw()};$('#cfi',w).onchange=e=>{CF.ind=e.target.value;draw()};let t;$('#cfq',w).oninput=e=>{clearTimeout(t);t=setTimeout(()=>{CF.q=e.target.value;draw()},200)};
+  const nb=$('#cfn',w);if(nb)nb.onclick=()=>CF.tab==='core'?editComp(null):editRoleComp(null);
+  $('#cfx',w).onclick=()=>{const c=kb('competency');downloadXLSX('Adamco Competency Framework.xlsx',[{name:'Core competencies',rows:c.core.flatMap(x=>x.themes.flatMap(t=>[['Effective',t.effective],['Ineffective',t.ineffective]].map(([k,arr])=>({Cluster:x.cluster,Competency:x.name,Definition:x.definition,Theme:t.name,Indicator:k,...Object.fromEntries(c.levels.map((l,i)=>[l,arr[i]||'']))}))))},{name:'Role competencies',rows:c.role.map(r=>({Function:r.function,'Role Competency':r.name,...Object.fromEntries(c.levels.map((l,i)=>[l,r.levels[i]||'']))}))}])};
+  $('#cfp',w).onclick=()=>{const el=document.createElement('div');el.className='paper land';el.innerHTML=`<div class="rh"><img src="logo.png" alt=""><div><h2>Adamco Competency Framework</h2><p class="muted">${CF.lvl==='all'?'All levels':esc(c.levels[+CF.lvl])}</p></div></div>${$('#cfw',w).innerHTML}`;$$('button',el).forEach(b=>b.remove());downloadPDF(`Adamco Competency Framework.pdf`,el,{landscape:CF.lvl==='all'})};
+  v._refresh=draw;draw();
+}
+function editComp(ci){
+  const c=kb('competency');const x=ci!=null?JSON.parse(JSON.stringify(c.core[ci])):{cluster:uniq(c.core.map(y=>y.cluster))[0]||'',name:'',definition:'',themes:[{name:'',effective:['','','',''],ineffective:['','','','']}]};
+  const tHTML=()=>x.themes.map((t,ti)=>`<div class="card pad" style="margin-top:10px"><div class="row">${fld('Theme',`<input data-t="${ti}" data-f="name" value="${esc(t.name)}">`)}<button class="btn sm" data-trm="${ti}">${ic('trash')}</button></div><div class="tbl-wrap"><table class="stack"><thead><tr><th></th>${c.levels.map(l=>`<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>${['effective','ineffective'].map(k=>`<tr><td><b>${k==='effective'?'Effective':'Ineffective'}</b></td>${c.levels.map((_,i)=>`<td><textarea rows="3" data-t="${ti}" data-f="${k}" data-i="${i}">${esc(t[k][i]||'')}</textarea></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('');
+  const m=openModal({title:ci!=null?`Edit · ${x.name}`:'New competency',wide:true,body:`<div class="grid g2">${fld('Cluster',`<input name="cluster" list="cfcl" value="${esc(x.cluster)}"><datalist id="cfcl">${uniq(c.core.map(y=>y.cluster)).map(y=>`<option value="${esc(y)}">`).join('')}</datalist>`)}${fld('Competency',inp('name',x.name))}</div><div style="margin-top:10px">${fld('Definition',`<textarea name="definition">${esc(x.definition)}</textarea>`)}</div><div id="tw">${tHTML()}</div><button class="btn sm" id="tadd" style="margin-top:10px">${ic('plus')}Theme</button>`,
+    foot:`${ci!=null?`<button class="btn red" id="cdel" style="margin-inline-end:auto">${ic('trash')}Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" id="ok">Save</button>`});
+  const grab=()=>{$$('[data-t]',m).forEach(el=>{const t=x.themes[+el.dataset.t];if(!t)return;if(el.dataset.f==='name')t.name=el.value;else t[el.dataset.f][+el.dataset.i]=el.value})};
+  const bind=()=>{$$('[data-trm]',m).forEach(b=>b.onclick=()=>{grab();x.themes.splice(+b.dataset.trm,1);$('#tw',m).innerHTML=tHTML();bind()})};bind();
+  $('#tadd',m).onclick=()=>{grab();x.themes.push({name:'',effective:['','','',''],ineffective:['','','','']});$('#tw',m).innerHTML=tHTML();bind()};
+  $('#ok',m).onclick=async()=>{grab();const f=formData(m);const y={...x,cluster:f.cluster,name:f.name,definition:f.definition,themes:x.themes.filter(t=>t.name)};if(!y.name){toast('Write the competency name');return}const cur=kb('competency');const core=[...cur.core];if(ci!=null)core[ci]=y;else core.push(y);await put('kb','competency',{...cur,core});closeModal(m);toast('Competency saved')};
+  const d=$('#cdel',m);if(d)d.onclick=async()=>{if(!await confirmBox('Delete',`Delete <b>${esc(x.name)}</b>?`,'Delete',true))return;const cur=kb('competency');await put('kb','competency',{...cur,core:cur.core.filter((_,i)=>i!==ci)});closeModal(m)};
+}
+function editRoleComp(ri){
+  const c=kb('competency');const r=ri!=null?c.role[ri]:{function:'',name:'',levels:['','','','']};
+  const m=openModal({title:ri!=null?`Edit · ${r.name}`:'New role competency',wide:true,body:`<div class="grid g2">${fld('Function',`<input name="function" list="rfl" value="${esc(r.function)}"><datalist id="rfl">${uniq(c.role.map(y=>y.function)).map(y=>`<option value="${esc(y)}">`).join('')}</datalist>`)}${fld('Role competency',inp('name',r.name))}${c.levels.map((l,i)=>fld(l,`<textarea name="l${i}" rows="3">${esc(r.levels[i]||'')}</textarea>`)).join('')}</div>`,
+    foot:`${ri!=null?`<button class="btn red" id="rdel" style="margin-inline-end:auto">${ic('trash')}Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" id="ok">Save</button>`});
+  $('#ok',m).onclick=async()=>{const f=formData(m);if(!f.name){toast('Write the name');return}const y={function:f.function,name:f.name,levels:c.levels.map((_,i)=>f['l'+i]||'')};const cur=kb('competency');const role=[...cur.role];if(ri!=null)role[ri]=y;else role.push(y);await put('kb','competency',{...cur,role});closeModal(m)};
+  const d=$('#rdel',m);if(d)d.onclick=async()=>{const cur=kb('competency');await put('kb','competency',{...cur,role:cur.role.filter((_,i)=>i!==ri)});closeModal(m)};
 }
 
+/* ---------- Job descriptions library (kept exactly as the Word file) ---------- */
 /* ---------- Job descriptions library ---------- */
 const JDV={q:'',dept:''};
 const JD_ORDER=['Job Purpose','Major Roles and Responsibilities','Interactions & Communication','Job Nature Specifications','Key Performance Indicators','Authority Limits','Specifications'];
 const jdHolders=j=>activeEmps().filter(e=>{const a=norm(e.title),b=norm(j.title);return a&&b&&(a===b||a.includes(b)||b.includes(a))});
+
 function odJDs(w,v){
-  const all=list('jds');
-  const draw=()=>{const q=norm(JDV.q);const rs=all.filter(j=>(!JDV.dept||j.dept===JDV.dept)&&(!q||norm(j.title+' '+j.dept+' '+Object.values(j.sections||{}).join(' ')).includes(q))).sort((a,b)=>String(a.title).localeCompare(b.title));
-    $('#jdw',w).innerHTML=rs.length?`<div class="rcards">${rs.map(j=>{const n=jdHolders(j).length;return `<div class="rcard" data-jd="${esc(j._id)}"><i>${esc(j.dept||'—')}${j.lang==='fr'?' · Français':''}</i><b>${esc(j.title)}</b><span>${esc((j.sections&&j.sections['Job Purpose']||'').slice(0,140))}${(j.sections&&j.sections['Job Purpose']||'').length>140?'…':''}</span><div class="row" style="margin-top:10px;gap:6px">${chip(`Reports to: ${String(j.reportsTo||'—').split('(')[0].trim()}`)}${n?chip(n+' employee'+(n>1?'s':''),'teal'):''}</div></div>`}).join('')}</div>`:`<div class="card pad empty"><b>No job descriptions${all.length?' match':' yet'}</b>${all.length?'Change the search.':'Load the update file, or add one with “+ JD”.'}</div>`;
+  const all=list('jds');const ed=canEditOD();
+  const draw=()=>{const q=norm(JDV.q);const rs=list('jds').filter(j=>(!JDV.dept||j.dept===JDV.dept)&&(!q||norm(j.title+' '+j.dept+' '+(j.html||Object.values(j.sections||{}).join(' ')).replace(/<[^>]+>/g,' ')).includes(q))).sort((a,b)=>String(a.title).localeCompare(b.title));
+    $('#jdw',w).innerHTML=rs.length?`<div class="rcards">${rs.map(j=>{const n=jdHolders(j).length;const pur=(j.sections&&j.sections['Job Purpose'])||'';return `<div class="rcard" data-jd="${esc(j._id)}"><i>${esc(j.dept||'—')}${j.lang==='fr'?' · Français':''}</i><b>${esc(j.title)}</b><span>${esc(pur.slice(0,140))}${pur.length>140?'…':''}</span><div class="row" style="margin-top:10px;gap:6px">${j.reportsTo?chip(`Reports to: ${String(j.reportsTo).split('(')[0].trim()}`):''}${n?chip(n+' employee'+(n>1?'s':''),'teal'):''}</div></div>`}).join('')}</div>`:`<div class="card pad empty"><b>No job descriptions${all.length?' match':' yet'}</b>${all.length?'Change the search.':'Upload a JD Word file.'}</div>`;
     $$('[data-jd]',w).forEach(c=>c.onclick=()=>openJD(c.dataset.jd));
   };
-  w.innerHTML=`<div class="filters"><input class="search" id="jq" placeholder="Search job title or responsibility" value="${esc(JDV.q)}"><select id="jdp"><option value="">All departments</option>${opt(uniq(all.map(j=>j.dept)),JDV.dept)}</select><span style="flex:1"></span>${canEditOD()?`<button class="btn" id="jnew">${ic('plus')}JD</button>`:''}<button class="btn" id="jx">${ic('dl')}Excel list</button></div><div id="jdw"></div>`;
+  w.innerHTML=`<div class="filters"><input class="search" id="jq" placeholder="Search job title or responsibility" value="${esc(JDV.q)}"><select id="jdp"><option value="">All departments</option>${opt(uniq(all.map(j=>j.dept)),JDV.dept)}</select><span style="flex:1"></span>${ed?`<button class="btn pri" id="jup">${ic('up')}Upload JD (Word)</button>`:''}<button class="btn" id="jx">${ic('dl')}Excel list</button></div><div id="jdw"></div>`;
   let t;$('#jq',w).oninput=e=>{clearTimeout(t);t=setTimeout(()=>{JDV.q=e.target.value;draw()},200)};$('#jdp',w).onchange=e=>{JDV.dept=e.target.value;draw()};
-  const nb=$('#jnew',w);if(nb)nb.onclick=()=>editJD();
-  $('#jx',w).onclick=()=>downloadXLSX('Job descriptions.xlsx',[{name:'JDs',rows:all.map(j=>({'Job title':j.title,Department:j.dept,'Reports to':j.reportsTo,Location:j.location,'Direct reports':j.directReports,Language:j.lang==='fr'?'French':'English','Job purpose':(j.sections||{})['Job Purpose']||'','Employees in this job':jdHolders(j).map(e=>e.name).join(', ')}))}]);
+  const ub=$('#jup',w);if(ub)ub.onclick=uploadJD;
+  $('#jx',w).onclick=()=>downloadXLSX('Job descriptions.xlsx',[{name:'JDs',rows:list('jds').map(j=>({'Job title':j.title,Department:j.dept,'Reports to':j.reportsTo,Location:j.location,'Direct reports':j.directReports,Language:j.lang==='fr'?'French':'English','Job purpose':(j.sections||{})['Job Purpose']||'','Employees in this job':jdHolders(j).map(e=>e.name).join(', ')}))}]);
   v._refresh=draw;draw();
 }
-function jdPaperHTML(j){
-  const S_=j.sections||{};const lines=t=>esc(t).split('\n').map(l=>l.trim()?`<div>${/^(•|-|·)/.test(l.trim())||l.length>70?'• '+l.replace(/^[•\-·]\s*/,''):`<b>${l}</b>`}</div>`:'').join('');
-  return `<div class="rh"><img src="logo.png" alt=""><div><h2>${esc(j.title)}</h2><p class="muted">Job Description${j.lang==='fr'?' · Fiche de poste':''}</p></div></div>
-  <table class="jdh"><tr><td><b>Job title</b><br>${esc(j.title)}</td><td><b>Department</b><br>${esc(j.dept||'—')}</td></tr><tr><td><b>Reports to</b><br>${esc(j.reportsTo||'—')}</td><td><b>Replacement</b><br>${esc(j.replacement||'—')}</td></tr><tr><td><b>Direct reports</b><br>${esc(j.directReports||'—')}</td><td><b>Location</b><br>${esc(j.location||'—')}</td></tr></table>
-  ${JD_ORDER.filter(k=>S_[k]).map(k=>`<div class="jds keep"><h3>${esc(k)}</h3><div class="jdb">${lines(S_[k])}</div></div>`).join('')}
-  ${(j.competencies||[]).length?`<div class="jds"><h3>Core competencies</h3><table class="stack cft"><thead><tr><th>Competency</th><th>Theme</th><th>Expected behaviour</th></tr></thead><tbody>${j.competencies.map((c,i,a)=>`<tr><td>${i&&a[i-1].name===c.name?'':`<b>${esc(c.name)}</b>`}</td><td>${esc(c.theme)}</td><td>${esc(c.level)}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+const JD_SEC_RX=/^(job purpose|major roles and responsibilities|roles and responsibilities|major responsibilities|interactions? (&|and) communication|internal & external relations|job nature|kpis|key performance indicators|authority limits|specifications|job specifications|qualifications, experience|core competencies|objectif du poste|rôles et responsabilit|interactions et communication|nature du poste|indicateurs cl|limites d'autorit|spécifications du poste|compétences)/i;
+function jdBodyHTML(j){
+  if(j.html)return `<div class="jdx">${j.html}</div>`;
+  const S_=j.sections||{};
+  return `<div class="jdx"><table><tr><td><p><strong>Job Title: </strong>${esc(j.title)}</p></td><td><p><strong>Department: </strong>${esc(j.dept||'')}</p></td></tr><tr><td><p><strong>Report to: </strong>${esc(j.reportsTo||'')}</p></td><td><p><strong>Replacement: </strong>${esc(j.replacement||'')}</p></td></tr></table>${JD_ORDER.filter(k=>S_[k]).map(k=>`<table><tr><td><p>${esc(k)}</p></td></tr><tr><td>${esc(S_[k]).split('\n').map(l=>`<p>${l}</p>`).join('')}</td></tr></table>`).join('')}</div>`;
 }
+function styleJD(root){ // shade the section title rows exactly like the Word file
+  $$('.jdx table',root).forEach((t,i)=>{if(i===0)t.classList.add('jdhead');$$('tr',t).forEach(tr=>{const c=tr.children;const tx=(tr.textContent||'').trim();if(c.length===1&&tx.length<80&&JD_SEC_RX.test(tx))tr.classList.add('jdsec');if(/^(COMPETENC|COMPÉTENC)/.test(tx)&&c.length>=3)tr.classList.add('jdsec')})});
+  $$('.jdx p',root).forEach(p=>{if(!p.closest('table')&&/^(Core Competencies|Compétences fondamentales)/i.test(p.textContent.trim()))p.classList.add('jdcap')});
+}
+function jdPaperHTML(j){return `<div class="rh"><img src="logo.png" alt=""><div><h2>${esc(j.title)}</h2><p class="muted">Job Description${j.lang==='fr'?' · Fiche de poste':''}</p></div></div>${jdBodyHTML(j)}`}
 function openJD(id){
-  const j=S.jds.get(id);if(!j)return;const holders=jdHolders(j);
-  const m=openModal({title:j.title,wide:true,body:`${holders.length?`<p class="small" style="margin-top:0"><b>Employees in this job:</b> ${holders.map(e=>`<a href="#" data-emp="${esc(e._id)}">${esc(e.name)}</a>`).join(', ')}</p>`:''}<div class="paper" id="jdp" style="max-width:none">${jdPaperHTML(j)}</div>`,
-    foot:`${canEditOD()?`<button class="btn" id="jed" style="margin-inline-end:auto">${ic('edit')}Edit</button>`:''}<button class="btn" data-close>Close</button><button class="btn pri" id="jpdf">${ic('pdf')}PDF</button>`});
+  const j=S.jds.get(id);if(!j)return;const holders=jdHolders(j);const ed=canEditOD();
+  const m=openModal({title:j.title,wide:true,body:`${holders.length?`<p class="small" style="margin-top:0"><b>Employees in this job:</b> ${holders.map(e=>`<a href="#" data-emp="${esc(e._id)}">${esc(e.name)}</a>`).join(', ')}</p>`:''}<div id="jdbar"></div><div class="paper" id="jdp" style="max-width:none">${jdPaperHTML(j)}</div>`,
+    foot:`${ed?`<button class="btn red" id="jdl">${ic('trash')}</button><button class="btn" id="jed" style="margin-inline-end:auto">${ic('edit')}Edit text</button>`:''}<button class="btn" data-close>Close</button><button class="btn pri" id="jpdf">${ic('pdf')}PDF</button>`});
+  styleJD($('#jdp',m));
   $('#jpdf',m).onclick=()=>downloadPDF(`${j.title} JD.pdf`,$('#jdp',m));
-  const e=$('#jed',m);if(e)e.onclick=()=>{closeModal(m);editJD(id)};
   $$('[data-emp]',m).forEach(a=>a.onclick=ev=>{ev.preventDefault();closeModal(m);openEmp(a.dataset.emp)});
-}
-function editJD(id){
-  const j=id?S.jds.get(id):{lang:'en',sections:{},competencies:[]};
-  const m=openModal({title:id?`Edit JD · ${j.title}`:'New job description',wide:true,body:`<div class="grid g2">${fld('Job title',inp('title',j.title,'text','required'))}${fld('Department',inp('dept',j.dept))}${fld('Reports to',inp('reportsTo',j.reportsTo))}${fld('Replacement',inp('replacement',j.replacement))}${fld('Direct reports',inp('directReports',j.directReports))}${fld('Location',inp('location',j.location))}</div>${JD_ORDER.map(k=>`<div style="margin-top:12px">${fld(k,`<textarea name="s:${esc(k)}" rows="${k==='Major Roles and Responsibilities'?8:3}">${esc((j.sections||{})[k]||'')}</textarea>`)}</div>`).join('')}`,
-    foot:`${id?`<button class="btn red" id="jdl" style="margin-inline-end:auto">${ic('trash')}Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" id="ok">Save</button>`});
-  $('#ok',m).onclick=async()=>{const f=formData(m);if(!f.title){toast('Write the job title');return}const sections={};Object.keys(f).filter(k=>k.startsWith('s:')).forEach(k=>{if(f[k])sections[k.slice(2)]=f[k];delete f[k]});
-    const nid=id||'jd-'+norm(f.title).replace(/ /g,'-')+'-'+Date.now().toString(36);await put('jds',nid,{...j,...f,sections});closeModal(m);toast('Job description saved')};
+  const e=$('#jed',m);if(e)e.onclick=async()=>{const box=$('.jdx',m);if(box.isContentEditable){const cur=S.jds.get(id);await put('jds',id,{...cur,html:box.innerHTML.replace(/ class="jd(sec|head|cap)"/g,'').replace(/ contenteditable="true"/g,'')});box.contentEditable='false';e.innerHTML=`${ic('edit')}Edit text`;$('#jdbar',m).innerHTML='';toast('JD saved')}else{box.contentEditable='true';box.focus();e.innerHTML=`${ic('check')}Save changes`;$('#jdbar',m).innerHTML=`<div class="banner" style="margin-bottom:8px">Click anywhere in the JD and type — like Word. Press “Save changes” when you finish.</div>`}};
   const d=$('#jdl',m);if(d)d.onclick=async()=>{if(!await confirmBox('Delete JD',`Delete the JD for <b>${esc(j.title)}</b>?`,'Delete',true))return;await del('jds',id);closeModal(m)};
 }
+function uploadJD(){
+  const m=openModal({title:'Upload job descriptions',body:`<p class="muted small" style="margin-top:0">Drop one or more JD Word files (.docx). Each one is kept exactly as written — every table, heading and bullet. A JD with the same title is replaced.</p><div class="drop" id="jdz"><b>Drop the Word files here</b><span class="muted small">or click to choose</span><input type="file" hidden multiple accept=".docx"></div><p id="jm" class="small"></p>`,foot:`<button class="btn" data-close>Close</button>`});
+  const inp_=$('#jdz input',m);inp_.multiple=true;
+  const go=async files=>{try{await lib('mammoth')}catch(e){$('#jm',m).textContent='The Word reader could not load.';return}let n=0;
+    for(const f of files){const {value}=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()},{convertImage:mammoth.images.imgElement(()=>Promise.resolve({src:''}))});
+      const html=value.replace(/<img[^>]*>/g,'');const tmp=document.createElement('div');tmp.innerHTML=html;const txt=tmp.innerText;
+      const g=rx=>{const mm=txt.match(rx);return mm?mm[1].trim():''};
+      const title=g(/(?:Job Title|Intitulé du poste|Titre du poste)\s*:\s*([^\n]+)/i)||f.name.replace(/\.docx$/i,'').replace(/_/g,' ');
+      const lang=/Titre du poste|Rapporte à|Objectif du poste/i.test(txt)?'fr':'en';
+      const sections={};const pm=txt.match(/(?:Job Purpose|Objectif du poste)\s*:?\s*\n+([^\n]+)/i);if(pm)sections['Job Purpose']=pm[1].trim();
+      const existing=list('jds').find(x=>norm(x.title)===norm(title)&&(x.lang||'en')===lang);
+      const id=existing?existing._id:'jd-'+norm(title).replace(/ /g,'-')+(lang==='fr'?'-fr':'')+'-'+Date.now().toString(36);
+      await put('jds',id,{...(existing||{}),title,lang,dept:g(/(?:Department|Département)\s*:\s*([^\n]+)/i),reportsTo:g(/(?:Report to|Rapporte à)\s*:\s*([^\n]+)/i),location:g(/(?:Job Location|Lieu)\s*:\s*([^\n]+)/i),directReports:g(/(?:No\. Of Direct Report|Nombre de subordonnés directs)\s*:\s*([^\n]+)/i),replacement:g(/(?:Replacement|Remplaçant)\s*:\s*([^\n]+)/i),sections:{...((existing||{}).sections||{}),...sections},html,file:f.name,loaded:todayISO()});n++}
+    $('#jm',m).innerHTML=`<b>${n}</b> job description${n>1?'s':''} saved.`;toast('JDs uploaded')};
+  dropzone($('#jdz',m),f=>go([f]));inp_.onchange=()=>go([...inp_.files]);
+  $('#jdz',m).ondrop=e=>{e.preventDefault();$('#jdz',m).classList.remove('over');go([...e.dataTransfer.files])};
+}
+
+/* exit interviews live in OD now */
+{const _vp=vPersonnel;vPersonnel=function(v,sub){if(sub==='exits'){location.replace('#od-exits');return}_vp(v,sub);const b=$('.tabs [data-t=exits]',v);if(b)b.remove()}}
