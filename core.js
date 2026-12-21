@@ -34,13 +34,13 @@ const ic=(n,s='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 
 /* ---------- state ---------- */
 const S={
-  emps:new Map,cands:new Map,vacs:new Map,org:new Map,apprs:new Map,trains:new Map,docs:new Map,exits:new Map,calls:new Map,leaves:new Map,travel:new Map,tickets:new Map,insurance:new Map,acts:[],
+  emps:new Map,cands:new Map,vacs:new Map,org:new Map,apprs:new Map,trains:new Map,docs:new Map,exits:new Map,calls:new Map,leaves:new Map,travel:new Map,tickets:new Map,insurance:new Map,tasks:new Map,surveys:new Map,jds:new Map,kb:new Map,notes:new Map,acts:[],
   settings:{cycles:['2026 Annual'],cycle:'2026 Annual'},loaded:new Set,me:{id:null,role:'Admin'},db:null,user:null,assets:null,downloads:null,readOnly:false,names:{}
 };
 const ROLES=['Admin','View all','Talent Acquisition','Personnel','Payroll','OD','Org Chart','Performance','L&D'];
 const MODULES=ROLES.slice(2);
-const COLS=['employees','candidates','vacancies','org','appraisals','trainings','documents','exits','calls','leaves','travel','tickets','insurance'];
-const MAPS={employees:'emps',candidates:'cands',vacancies:'vacs',org:'org',appraisals:'apprs',trainings:'trains',documents:'docs',exits:'exits',calls:'calls',leaves:'leaves',travel:'travel',tickets:'tickets',insurance:'insurance'};
+const COLS=['employees','candidates','vacancies','org','appraisals','trainings','documents','exits','calls','leaves','travel','tickets','insurance','tasks','surveys','jds','kb','notes'];
+const MAPS={employees:'emps',candidates:'cands',vacancies:'vacs',org:'org',appraisals:'apprs',trainings:'trains',documents:'docs',exits:'exits',calls:'calls',leaves:'leaves',travel:'travel',tickets:'tickets',insurance:'insurance',tasks:'tasks',surveys:'surveys',jds:'jds',kb:'kb',notes:'notes'};
 const list=k=>k==='cands'?[...S.cands.values()].filter(c=>!c.archived):[...S[k].values()];
 const allCands=()=>[...S.cands.values()];
 

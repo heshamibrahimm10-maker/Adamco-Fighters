@@ -74,7 +74,7 @@ create policy "docs team" on public.docs for all to authenticated
 create table if not exists public.submissions (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz default now(),
-  form text not null check (form in ('application','hiring-request','candidate-eval','final-eval','exit-interview')),
+  form text not null check (form in ('application','hiring-request','candidate-eval','final-eval','exit-interview','survey','ess')),
   lang text, ref text, "refKind" text, job text,
   data jsonb not null default '{}'::jsonb,
   files jsonb not null default '[]'::jsonb,
@@ -120,3 +120,7 @@ grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on public.profiles, public.docs, public.submissions to authenticated;
 grant insert on public.submissions to anon;
 grant execute on all functions in schema public to anon, authenticated;
+
+-- Dec 2026: surveys and employee self-service requests
+alter table public.submissions drop constraint if exists submissions_form_check;
+alter table public.submissions add constraint submissions_form_check check (form in ('application','hiring-request','candidate-eval','final-eval','exit-interview','survey','ess'));

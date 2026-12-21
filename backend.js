@@ -134,7 +134,7 @@ BE.start=async function(){
 BE._start=async function(){
   BE.anyFileType=true;
   if(!sbReady()){gateScreen('setup');return new Promise(()=>{})}
-  if(!window.supabase)throw new Error('supabase.js did not load — check that the lib folder was uploaded');
+  if(!window.supabase)throw new Error('lib/supabase.js did not load — check that the lib folder was uploaded');
   const sb=sbClient();
   const {data:{session},error:se}=await sb.auth.getSession();if(se)throw se;
   if(!session){gateScreen('login');return new Promise(()=>{})}

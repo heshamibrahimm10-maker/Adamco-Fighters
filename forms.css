@@ -94,3 +94,18 @@ body.fpage{margin:0;background:#E9EEF0;font-family:Lato,"Cairo",Arial,sans-serif
 .done{max-width:560px;margin:60px auto;background:#fff;border-radius:14px;padding:30px;text-align:center;box-shadow:0 2px 16px rgba(0,0,0,.08)}
 .done h2{color:#0B3D4F;margin:10px 0}
 @media print{.fbar{display:none}.fwrap{padding:0}body.fpage{background:#fff}.fwrap .fx{box-shadow:none}.fx .rc input,.fx label.ck input{print-color-adjust:exact}}
+
+/* ===== survey (public) ===== */
+.fsvy .svy{padding:6px 4px 4px}.fsvy .sintro{font-size:14px;line-height:1.6;margin:6px 0 10px}.fsvy .sanon{font-size:12.5px;color:#5b6870;margin:0 0 14px}
+.fsvy .sq{display:block;border:1px solid #e3e8ea;border-radius:12px;padding:12px 14px;margin:0 0 12px;background:#fff}
+.fsvy .sqt{display:block;font-size:14.5px;margin-bottom:10px;line-height:1.5}
+.fsvy .lk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fsvy .lk.nps{grid-template-columns:repeat(11,1fr);gap:4px}
+.fsvy .lko{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-align:center}
+.fsvy .lko input{position:absolute;opacity:0;pointer-events:none}
+.fsvy .lkb{width:100%;max-width:56px;min-height:40px;border:1.5px solid #cfd8dc;border-radius:10px;display:grid;place-items:center;font-weight:700;color:#5b6870;transition:.15s}
+.fsvy .lk.nps .lkb{min-height:36px;font-size:13px}
+.fsvy .lkl{font-size:10.5px;color:#5b6870;line-height:1.25}
+.fsvy .lko input:checked+.lkb,.fsvy .lko.on .lkb{background:#007380;border-color:#007380;color:#fff}
+.fsvy .lko input:focus-visible+.lkb{outline:2px solid #D7263D;outline-offset:2px}
+.fsvy select.fi{max-width:320px}
+@media(max-width:520px){.fsvy .lkl{font-size:9.5px}.fsvy .lk.nps{grid-template-columns:repeat(6,1fr)}}

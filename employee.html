@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Adamco · خدمات الموظفين</title>
+<meta name="claude:search" content="Adamco Pharm employee self-service app: employees send leave, HR letter, travel ticket, data update, medical insurance, loan and complaint requests to HR from their phone. Installable on Android and iPhone.">
+<link rel="manifest" href="manifest-ess.json">
+<meta name="theme-color" content="#007380">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Adamco HR"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#007380;--red:#da2228;--gold:#b5873a;--ink:#14212a;--ink2:#5b6870;--line:#e3e8ea;--bg:#f4f6f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Cairo,Poppins,system-ui,sans-serif;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 18px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2}
+header img{height:38px}header .sp{flex:1}
+.lg button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 10px;font:600 12px Poppins,Cairo,sans-serif;cursor:pointer;min-height:32px}.lg button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+main{max-width:620px;margin:0 auto;padding:18px}
+.hi{background:linear-gradient(135deg,#007380,#005a64);color:#fff;border-radius:18px;padding:20px;margin-bottom:16px}
+.hi h1{margin:0 0 4px;font-size:21px}.hi p{margin:0;opacity:.9;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+a.t{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink);min-height:118px;transition:transform .15s,box-shadow .15s}
+a.t:active{transform:scale(.98)}a.t:hover{box-shadow:0 6px 20px rgba(0,0,0,.06)}
+a.t .i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#e6f2f3;color:var(--teal)}
+a.t b{font-size:15px;line-height:1.35}a.t span{font-size:12.5px;color:var(--ink2);line-height:1.4}
+.inst{margin-top:18px;background:#fff;border:1px dashed var(--gold);border-radius:16px;padding:14px 16px;font-size:13.5px}
+.inst b{color:var(--gold)}.inst button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:700 14px Cairo,Poppins,sans-serif;margin-top:8px;cursor:pointer;min-height:44px}
+footer{text-align:center;color:var(--ink2);font-size:12px;padding:20px}
+[dir=ltr] body{font-family:Poppins,Cairo,system-ui,sans-serif}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+@media(prefers-color-scheme:dark){:root{--ink:#e8edef;--ink2:#9aa7ad;--line:#263136;--bg:#0e1214}header,a.t,.inst,.lg button{background:#161c1f}a.t .i{background:#0f2e33;color:#6fd0da}header img{filter:brightness(1.6)}}
+</style>
+</head>
+<body>
+<header><img src="logo.png" alt="Adamco Pharm"><span class="sp"></span><span class="lg" id="lg"></span></header>
+<main id="m"></main>
+<footer>Adamco Pharm · HR</footer>
+<script>
+const TX={
+ ar:{dir:'rtl',hi:'أهلاً بيك',sub:'ابعت طلبك لإدارة الموارد البشرية من موبايلك — هيوصل على طول.',inst:'<b>نزّل التطبيق على موبايلك:</b><br>آيفون: اضغط زر المشاركة ⎋ ثم «إضافة إلى الشاشة الرئيسية».<br>أندرويد: اضغط ⋮ ثم «تثبيت التطبيق».',btn:'تثبيت التطبيق',
+  items:[['leave','طلب إجازة','اعتيادي، عارضة، مرضي'],['letter','طلب خطاب','مفردات مرتب، خبرة، لمن يهمه الأمر'],['ticket','تذكرة سفر','حجز تذكرة الإجازة'],['update','تحديث بياناتي','عنوان، موبايل، حالة اجتماعية'],['medical','التأمين الطبي','إضافة فرد، كارت، استفسار'],['loan','طلب سلفة','سلفة أو مقدم'],['complaint','شكوى أو اقتراح','صوتك يوصل'],['other','طلب آخر','أي طلب للموارد البشرية']]},
+ en:{dir:'ltr',hi:'Welcome',sub:'Send your request to HR from your phone — it reaches the team right away.',inst:'<b>Install the app on your phone:</b><br>iPhone: tap Share ⎋ then “Add to Home Screen”.<br>Android: tap ⋮ then “Install app”.',btn:'Install app',
+  items:[['leave','Leave request','Annual, casual, sick'],['letter','HR letter','Salary, experience, to whom it may concern'],['ticket','Travel ticket','Book your leave ticket'],['update','Update my data','Address, phone, family'],['medical','Medical insurance','Add a family member, card, question'],['loan','Loan / advance','Salary advance'],['complaint','Complaint or suggestion','Your voice matters'],['other','Other request','Anything for HR']]},
+ fr:{dir:'ltr',hi:'Bienvenue',sub:'Envoyez votre demande aux RH depuis votre téléphone.',inst:'<b>Installez l’application :</b><br>iPhone : Partager ⎋ puis « Sur l’écran d’accueil ».<br>Android : ⋮ puis « Installer l’application ».',btn:'Installer',
+  items:[['leave','Demande de congé','Annuel, exceptionnel, maladie'],['letter','Attestation RH','Salaire, travail'],['ticket','Billet d’avion','Billet de congé'],['update','Mettre à jour mes données','Adresse, téléphone, famille'],['medical','Assurance médicale','Ajout d’un membre, carte'],['loan','Avance sur salaire','Demande d’avance'],['complaint','Réclamation / suggestion','Votre avis compte'],['other','Autre demande','Toute demande RH']]}};
+const IC={leave:'<path d="M4 5h16v15H4zM4 9h16M9 3v4M15 3v4"/>',letter:'<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',ticket:'<path d="M2 16l20-8-3-2-7 3-6-3-2 1 5 4-4 2-2-1-1 1z"/>',update:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',medical:'<path d="M12 21s-8-5-8-11a5 5 0 0 1 8-3 5 5 0 0 1 8 3c0 6-8 11-8 11z"/>',loan:'<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/>',complaint:'<path d="M4 5h16v11H8l-4 4z"/>',other:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'};
+let lang=localStorage.getItem('ess-lang')||((navigator.language||'').startsWith('fr')?'fr':'ar');
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;draw()});
+function draw(){const T=TX[lang];document.documentElement.dir=T.dir;document.documentElement.lang=lang;
+  document.getElementById('lg').innerHTML=['ar','en','fr'].map(l=>`<button data-l="${l}" class="${l===lang?'on':''}">${l==='ar'?'عربي':l.toUpperCase()}</button>`).join(' ');
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('ess-lang',lang)}catch(e){}draw()});
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  document.getElementById('m').innerHTML=`<div class="hi"><h1>${T.hi}</h1><p>${T.sub}</p></div><div class="grid">${T.items.map(([k,t,s])=>`<a class="t" href="form.html?f=ess&lang=${lang}&p_type=${k}"><span class="i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span><b>${t}</b><span>${s}</span></a>`).join('')}</div>${standalone?'':`<div class="inst">${T.inst}${deferred?`<br><button id="ib">${T.btn}</button>`:''}</div>`}`;
+  const ib=document.getElementById('ib');if(ib)ib.onclick=async()=>{deferred.prompt();await deferred.userChoice;deferred=null;draw()};
+}
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

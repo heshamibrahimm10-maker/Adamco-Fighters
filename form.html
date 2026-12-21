@@ -7,26 +7,27 @@
 <meta name="claude:search" content="Adamco Pharm online forms: job application with CV upload, hiring request, candidate evaluation, final candidate evaluation and exit interview, laid out like the company's Word forms and downloadable as PDF.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="forms.css?v=20261217b">
+<link rel="stylesheet" href="forms.css?v=20261221">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0B3D4F">
 </head>
 <body class="fpage">
 <div class="fbar"><b id="ft">Adamco Pharm</b><span id="langs"></span><button id="pdf" type="button">PDF</button><button id="prn" type="button">Print</button></div>
 <div class="fwrap"><form id="frm" novalidate></form></div>
-<script src="config.js?v=20261217b"></script>
-<script src="supabase.js?v=20261217b"></script>
-<script src="forms.js?v=20261217b"></script>
+<script src="config.js?v=20261221"></script>
+<script src="supabase.js?v=20261221"></script>
+<script src="forms.js?v=20261221"></script>
+<script src="forms-extra.js?v=20261221"></script>
 <script>
 var S={};function toast(m){const t=document.getElementById('ft');t.textContent=m;setTimeout(()=>t.textContent=document.title,3500)}
 </script>
-<script src="backend.js?v=20261217b"></script>
+<script src="backend.js?v=20261221"></script>
 <script>
 {
 const P=new URLSearchParams(location.search);
 const key=P.get('f');const def=FORMS.DEFS[key];
 const frm=document.getElementById('frm');const T=document.getElementById('ft');
-const AR=key==='exit-interview';
+const AR=key==='exit-interview'||(key==='ess'&&(P.get('lang')||'ar')==='ar');
 const msg={thanks:{en:['Thank you!','Your form has been sent to Adamco Pharm HR.'],fr:['Merci !','Votre formulaire a été envoyé aux RH d’Adamco Pharm.'],ar:['شكرًا لك','تم إرسال النموذج إلى إدارة الموارد البشرية في أدامكو فارم.']},
   appThanks:{en:['Application received','Thank you for applying to Adamco Pharm. Our recruitment team will review your CV and contact you if your profile matches.'],fr:['Candidature reçue','Merci d’avoir postulé chez Adamco Pharm. Notre équipe de recrutement étudiera votre CV et vous contactera si votre profil correspond.']},
   send:{en:'Send',fr:'Envoyer',ar:'إرسال'},sending:{en:'Sending…',fr:'Envoi…',ar:'جارٍ الإرسال…'},req:{en:'Please fill the required fields',fr:'Veuillez remplir les champs obligatoires',ar:'من فضلك املأ الحقول المطلوبة'},
@@ -47,11 +48,16 @@ if(!def){
     if(key!=='application')frm.insertAdjacentHTML('beforeend',`<div style="text-align:center;margin:14px 0"><button class="fsend" type="submit" style="background:#D7263D;color:#fff;border:0;border-radius:10px;padding:12px 28px;font:700 16px Lato,Cairo,Arial,sans-serif;cursor:pointer;min-height:48px">${L(msg.send)}</button></div>`);
     FORMS.liveTotals(frm.querySelector('.fx'));
     if(key==='application'&&P.get('job')){const i=frm.querySelector('[name=position]');if(i)i.readOnly=true}
+    if(key==='ess')FORMS.essToggle(frm.querySelector('.fx'));
+    if(key==='survey'&&vals._def){T.textContent=vals._def.title||'Survey';document.title='Adamco Pharm · '+(vals._def.title||'Survey');if(vals._def.lang==='ar')frm.querySelector('.fsend').textContent='إرسال';if(vals._def.lang==='fr')frm.querySelector('.fsend').textContent='Envoyer';return}
     T.textContent=(AR&&def.ar)||def.title;document.title=`Adamco Pharm · ${def.title}`};
-  const ls=Object.keys(def.langs);
+  const ls=key==='survey'?[]:Object.keys(def.langs);
   if(ls.length>1)document.getElementById('langs').innerHTML=ls.map(l=>`<button type="button" data-l="${l}" style="${l===lang?'background:#D7263D;color:#fff':''}">${l.toUpperCase()}</button>`).join(' ');
   document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;document.querySelectorAll('[data-l]').forEach(x=>x.style.cssText=x===b?'background:#D7263D;color:#fff':'');draw()});
-  (async()=>{try{const c=sbClient();if(c){const {data}=await c.auth.getSession();staff=!!(data&&data.session)}}catch(e){}draw()})();
+  (async()=>{try{const c=sbClient();if(c){const {data}=await c.auth.getSession();staff=!!(data&&data.session)}}catch(e){}
+    if(key==='survey'){try{vals._def=await FORMS.unpackDef(P.get('d'));lang=vals._def.lang||'en'}catch(e){frm.outerHTML='<div class="done"><h2>This survey link is incomplete</h2><p>Please open the full link you received.</p></div>';return}
+      if(vals._def.closed){frm.outerHTML=`<div class="done"><img src="logo.png" alt="Adamco Pharm" style="width:160px"><h2>${vals._def.title||'Survey'}</h2><p>This survey is closed. Thank you.</p></div>`;return}}
+    draw()})();
   frm.onsubmit=async e=>{e.preventDefault();
     const fx=frm.querySelector('.fx');const bad=[...fx.querySelectorAll('[required]')].find(el=>el.type==='checkbox'?!el.checked:el.type==='file'?!el.files.length:!el.value.trim());
     if(bad){bad.scrollIntoView({block:'center'});bad.focus();T.textContent=bad.name==='agree'?L(msg.agree):L(msg.req);return}
@@ -59,18 +65,19 @@ if(!def){
     if(!sbReady()){T.textContent='This form is not connected yet (config.js).';return}
     const btn=fx.querySelector('.fsend')||frm.querySelector('.fsend');btn.disabled=true;btn.textContent=L(msg.sending);
     try{const data=FORMS.collect(fx);delete data.agree;const files=[];
+      if(key==='survey'){data._sid=P.get('s');data._title=vals._def.title||'';delete data._def}
       if(cvIn&&cvIn.files[0])files.push(await uploadPublicFile(cvIn.files[0],'cv'));
-      const ref=P.get('v')||P.get('ref')||null;const refKind=P.get('v')?'vacancy':P.get('ref')?(key==='exit-interview'?'employee':'candidate'):null;
-      await SUBS.publicInsert({form:key,lang,ref,refKind,job:data.position||data.jobTitle||P.get('job')||null,data,files});
-      const th=key==='application'?L(msg.appThanks):L(msg.thanks);
-      frm.outerHTML=`<div class="done" ${AR?'dir="rtl"':''}><img src="logo.png" alt="Adamco Pharm" style="width:170px"><h2>${th[0]}</h2><p>${th[1]}</p></div>`;
+      const ref=key==='survey'?P.get('s'):(P.get('v')||P.get('ref')||null);const refKind=key==='survey'?'survey':P.get('v')?'vacancy':P.get('ref')?(key==='exit-interview'?'employee':'candidate'):null;
+      await SUBS.publicInsert({form:key,lang,ref,refKind,job:key==='survey'?(vals._def.title||null):(data.position||data.jobTitle||P.get('job')||null),data,files});
+      const th=key==='application'?L(msg.appThanks):key==='ess'?(lang==='ar'?['تم إرسال طلبك','وصل طلبك لإدارة الموارد البشرية وهيتم الرد عليك في أقرب وقت.']:lang==='fr'?['Demande envoyée','Votre demande a été transmise aux RH.']:['Request sent','Your request reached HR. We will get back to you soon.']):L(msg.thanks);
+      frm.outerHTML=`<div class="done" ${AR?'dir="rtl"':''}><img src="logo.png" alt="Adamco Pharm" style="width:170px"><h2>${th[0]}</h2><p>${th[1]}</p>${key==='ess'?`<p><a href="employee.html">${lang==='ar'?'← رجوع للخدمات':lang==='fr'?'← Retour':'← Back to services'}</a></p>`:''}</div>`;
       document.getElementById('pdf').style.display=document.getElementById('prn').style.display='none';window.scrollTo(0,0);
     }catch(err){console.error(err);btn.disabled=false;btn.textContent=L(msg.send);T.textContent=L(msg.fail)}};
   const loadS=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s)});
   document.getElementById('prn').onclick=()=>window.print();
   document.getElementById('pdf').onclick=async()=>{const b=document.getElementById('pdf');b.textContent='…';
     try{await loadS('html2canvas.min.js');await loadS('jspdf.umd.min.js');
-      const v=frm.querySelector('.fx')?FORMS.collect(frm):vals;const box=document.createElement('div');box.style.cssText='position:fixed;left:-20000px;top:0;width:794px';box.innerHTML=FORMS.html(key,{mode:'view',values:v,lang,logo:'logo.png',public:!staff});document.body.appendChild(box);
+      const v=Object.assign({},vals,frm.querySelector('.fx')?FORMS.collect(frm):{});const box=document.createElement('div');box.style.cssText='position:fixed;left:-20000px;top:0;width:794px';box.innerHTML=FORMS.html(key,{mode:'view',values:v,lang,logo:'logo.png',public:!staff});document.body.appendChild(box);
       const el=box.firstElementChild;el.style.width='794px';el.style.maxWidth='none';
       const c=await html2canvas(el,{scale:1.7,backgroundColor:'#fff',windowWidth:900});const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'pt',format:'a4'});const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();const k=c.width/pw,pageH=Math.floor(ph*k);
       for(let y=0,i=0;y<c.height;y+=pageH,i++){const cv=document.createElement('canvas');cv.width=c.width;cv.height=Math.min(pageH,c.height-y);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(c,0,y,c.width,cv.height,0,0,c.width,cv.height);if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',0,0,pw,cv.height/k)}
